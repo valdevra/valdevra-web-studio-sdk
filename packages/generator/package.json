@@ -1,0 +1,57 @@
+{
+  "name": "@valdevra/generator",
+  "version": "0.5.0",
+  "description": "Template rendering engine with conflict detection/dry-run and composable project BlueprintEngine.",
+  "license": "MIT",
+  "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/generator#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/valdevra/valdevra-web-studio-sdk.git",
+    "directory": "packages/generator"
+  },
+  "bugs": {
+    "url": "https://github.com/valdevra/valdevra-web-studio-sdk/issues"
+  },
+  "keywords": [
+    "valdevra",
+    "vws",
+    "generator",
+    "templates",
+    "blueprints"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@valdevra/types": "workspace:*",
+    "@valdevra/utilities": "workspace:*",
+    "@valdevra/core": "workspace:*",
+    "@valdevra/security": "workspace:*",
+    "@valdevra/infrastructure": "workspace:*",
+    "@valdevra/projects": "workspace:*",
+    "@valdevra/frameworks": "workspace:*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

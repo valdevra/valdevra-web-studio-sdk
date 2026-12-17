@@ -1,0 +1,158 @@
+{
+  "name": "@valdevra/valdevra-web-studio-sdk",
+  "version": "0.5.0",
+  "description": "Unified Valdevra Web Studio SDK (VWS) public entrypoint and modular workspace runtime.",
+  "license": "MIT",
+  "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/valdevra/valdevra-web-studio-sdk.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/valdevra/valdevra-web-studio-sdk/issues"
+  },
+  "keywords": [
+    "valdevra",
+    "vws",
+    "vws-sdk",
+    "valdevra-web-studio",
+    "web-studio",
+    "sdk",
+    "typescript",
+    "esm"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./types": {
+      "types": "./dist/subpaths/types.d.ts",
+      "import": "./dist/subpaths/types.js",
+      "default": "./dist/subpaths/types.js"
+    },
+    "./utilities": {
+      "types": "./dist/subpaths/utilities.d.ts",
+      "import": "./dist/subpaths/utilities.js",
+      "default": "./dist/subpaths/utilities.js"
+    },
+    "./core": {
+      "types": "./dist/subpaths/core.d.ts",
+      "import": "./dist/subpaths/core.js",
+      "default": "./dist/subpaths/core.js"
+    },
+    "./configuration": {
+      "types": "./dist/subpaths/configuration.d.ts",
+      "import": "./dist/subpaths/configuration.js",
+      "default": "./dist/subpaths/configuration.js"
+    },
+    "./security": {
+      "types": "./dist/subpaths/security.d.ts",
+      "import": "./dist/subpaths/security.js",
+      "default": "./dist/subpaths/security.js"
+    },
+    "./authentication": {
+      "types": "./dist/subpaths/authentication.d.ts",
+      "import": "./dist/subpaths/authentication.js",
+      "default": "./dist/subpaths/authentication.js"
+    },
+    "./api": {
+      "types": "./dist/subpaths/api.d.ts",
+      "import": "./dist/subpaths/api.js",
+      "default": "./dist/subpaths/api.js"
+    },
+    "./events": {
+      "types": "./dist/subpaths/events.d.ts",
+      "import": "./dist/subpaths/events.js",
+      "default": "./dist/subpaths/events.js"
+    },
+    "./infrastructure": {
+      "types": "./dist/subpaths/infrastructure.d.ts",
+      "import": "./dist/subpaths/infrastructure.js",
+      "default": "./dist/subpaths/infrastructure.js"
+    },
+    "./projects": {
+      "types": "./dist/subpaths/projects.d.ts",
+      "import": "./dist/subpaths/projects.js",
+      "default": "./dist/subpaths/projects.js"
+    },
+    "./plugins": {
+      "types": "./dist/subpaths/plugins.d.ts",
+      "import": "./dist/subpaths/plugins.js",
+      "default": "./dist/subpaths/plugins.js"
+    },
+    "./extensions": {
+      "types": "./dist/subpaths/extensions.d.ts",
+      "import": "./dist/subpaths/extensions.js",
+      "default": "./dist/subpaths/extensions.js"
+    },
+    "./frameworks": {
+      "types": "./dist/subpaths/frameworks.d.ts",
+      "import": "./dist/subpaths/frameworks.js",
+      "default": "./dist/subpaths/frameworks.js"
+    },
+    "./languages": {
+      "types": "./dist/subpaths/languages.d.ts",
+      "import": "./dist/subpaths/languages.js",
+      "default": "./dist/subpaths/languages.js"
+    },
+    "./generator": {
+      "types": "./dist/subpaths/generator.d.ts",
+      "import": "./dist/subpaths/generator.js",
+      "default": "./dist/subpaths/generator.js"
+    },
+    "./execution": {
+      "types": "./dist/subpaths/execution.d.ts",
+      "import": "./dist/subpaths/execution.js",
+      "default": "./dist/subpaths/execution.js"
+    },
+    "./ai": {
+      "types": "./dist/subpaths/ai.d.ts",
+      "import": "./dist/subpaths/ai.js",
+      "default": "./dist/subpaths/ai.js"
+    },
+    "./workflows": {
+      "types": "./dist/subpaths/workflows.d.ts",
+      "import": "./dist/subpaths/workflows.js",
+      "default": "./dist/subpaths/workflows.js"
+    }
+  },
+  "dependencies": {
+    "@valdevra/types": "workspace:*",
+    "@valdevra/utilities": "workspace:*",
+    "@valdevra/core": "workspace:*",
+    "@valdevra/configuration": "workspace:*",
+    "@valdevra/security": "workspace:*",
+    "@valdevra/authentication": "workspace:*",
+    "@valdevra/api": "workspace:*",
+    "@valdevra/events": "workspace:*",
+    "@valdevra/infrastructure": "workspace:*",
+    "@valdevra/projects": "workspace:*",
+    "@valdevra/frameworks": "workspace:*",
+    "@valdevra/generator": "workspace:*",
+    "@valdevra/execution": "workspace:*",
+    "@valdevra/ai": "workspace:*",
+    "@valdevra/workflows": "workspace:*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

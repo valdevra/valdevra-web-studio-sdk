@@ -1,0 +1,21 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/types" },
+    { "path": "packages/utilities" },
+    { "path": "packages/core" },
+    { "path": "packages/configuration" },
+    { "path": "packages/security" },
+    { "path": "packages/authentication" },
+    { "path": "packages/api" },
+    { "path": "packages/events" },
+    { "path": "packages/infrastructure" },
+    { "path": "packages/projects" },
+    { "path": "packages/frameworks" },
+    { "path": "packages/generator" },
+    { "path": "packages/execution" },
+    { "path": "packages/ai" },
+    { "path": "packages/workflows" },
+    { "path": "packages/sdk" }
+  ]
+}

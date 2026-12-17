@@ -1,0 +1,54 @@
+{
+  "name": "@valdevra/events",
+  "version": "0.5.0",
+  "description": "Typed EventBus and prioritized lifecycle HookManager with timeout, cancellation, and authorization enforcement.",
+  "license": "MIT",
+  "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/events#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/valdevra/valdevra-web-studio-sdk.git",
+    "directory": "packages/events"
+  },
+  "bugs": {
+    "url": "https://github.com/valdevra/valdevra-web-studio-sdk/issues"
+  },
+  "keywords": [
+    "valdevra",
+    "vws",
+    "events",
+    "event-bus",
+    "hooks"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@valdevra/types": "workspace:*",
+    "@valdevra/utilities": "workspace:*",
+    "@valdevra/core": "workspace:*",
+    "@valdevra/security": "workspace:*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

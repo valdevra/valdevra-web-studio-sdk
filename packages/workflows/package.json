@@ -1,0 +1,54 @@
+{
+  "name": "@valdevra/workflows",
+  "version": "0.5.0",
+  "description": "Sequential, parallel, and conditional WorkflowEngine with retries, timeouts, cancellation, idempotency, and checkpoints.",
+  "license": "MIT",
+  "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/workflows#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/valdevra/valdevra-web-studio-sdk.git",
+    "directory": "packages/workflows"
+  },
+  "bugs": {
+    "url": "https://github.com/valdevra/valdevra-web-studio-sdk/issues"
+  },
+  "keywords": [
+    "valdevra",
+    "vws",
+    "workflows",
+    "orchestration",
+    "checkpoints"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@valdevra/types": "workspace:*",
+    "@valdevra/utilities": "workspace:*",
+    "@valdevra/core": "workspace:*",
+    "@valdevra/events": "workspace:*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

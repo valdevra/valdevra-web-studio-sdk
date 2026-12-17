@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../types" },
+    { "path": "../utilities" },
+    { "path": "../core" },
+    { "path": "../configuration" },
+    { "path": "../security" },
+    { "path": "../authentication" },
+    { "path": "../api" },
+    { "path": "../events" },
+    { "path": "../infrastructure" },
+    { "path": "../projects" },
+    { "path": "../frameworks" },
+    { "path": "../generator" },
+    { "path": "../execution" },
+    { "path": "../ai" },
+    { "path": "../workflows" }
+  ]
+}

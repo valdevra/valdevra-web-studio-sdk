@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../types" },
+    { "path": "../utilities" },
+    { "path": "../core" },
+    { "path": "../security" },
+    { "path": "../infrastructure" },
+    { "path": "../projects" },
+    { "path": "../frameworks" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Valdevra Web Studio SDK",
+  "description": "Valdevra Web Studio SDK (VWS) — modular, web-only TypeScript SDK, VWS Documentation explorer, and live runtime workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new capability or improvement for VWS SDK
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What problem does this solve? Include how it fits a web-only, framework-independent SDK.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed contract or behavior
+      description: Describe the API, affected @valdevra/* package(s), and any security or compatibility considerations.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you evaluated.

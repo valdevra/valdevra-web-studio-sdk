@@ -1,0 +1,70 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in VWS SDK
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue in **Valdevra Web Studio SDK (VWS)**.
+        For security vulnerabilities, please use private reporting as described in `SECURITY.md`.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Affected package
+      options:
+        - "@valdevra/valdevra-web-studio-sdk"
+        - "@valdevra/types"
+        - "@valdevra/utilities"
+        - "@valdevra/core"
+        - "@valdevra/configuration"
+        - "@valdevra/security"
+        - "@valdevra/authentication"
+        - "@valdevra/api"
+        - "@valdevra/events"
+        - "@valdevra/infrastructure"
+        - "@valdevra/projects"
+        - "@valdevra/frameworks"
+        - "@valdevra/generator"
+        - "@valdevra/execution"
+        - "@valdevra/ai"
+        - "@valdevra/workflows"
+        - "Workbench UI"
+        - "VWS Documentation"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: SDK version
+      placeholder: "0.5.0"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Runtime environment
+      description: Browser name/version, Node.js version, Bun version, or OS.
+      placeholder: "Chrome 131 / Node 22.14 / Bun 1.4"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clearly describe the bug and expected behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Steps or TypeScript snippet to reproduce the issue.
+      render: ts
+    validations:
+      required: true
