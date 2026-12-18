@@ -2,6 +2,14 @@
 
 This guide summarizes upgrade steps across **Valdevra Web Studio SDK (VWS)** workspace releases.
 
+## Unreleased (Additive Extensions on `0.5.0`)
+
+All additions below are additive and preserve the 16-package dependency DAG and existing exports:
+
+- **Expanded Scopes & Hooks**: `ConfigCategory` adds `'agent' | 'workflow' | 'generator'` (`13` scopes total); `PermissionScope` adds `'agent' | 'memory' | 'artifact' | 'workflow' | 'generator'` (`17` scopes total) with conservative grants in `DEFAULT_ROLES`; `STANDARD_HOOK_POINTS` expands to `14` frozen groups (`SDK`, `PROJECT`, `CAPABILITY`, `MODULE`, `PLUGIN`, `EXTENSION`, `AGENT`, `MODEL`, `TOOL`, `GENERATOR`, `BUILD`, `TEST`, `DEPLOYMENT`, `WORKFLOW`).
+- **Autonomous AI Agent System (`@valdevra/ai`)**: Expanded to `10` export entries (`.` plus `./agents`, `./sessions`, `./memory-artifacts`, `./context`, `./tools-extended`, `./planning`, `./runtime`, `./evaluation`, `./operations`). `ContractTestAiProvider.complete()` now terminates with `finishReason: 'stop'` when the trailing message has `role: 'tool'`, avoiding repeated `/tool` loops.
+- **Autonomous Application Generator & Facade Subpaths (`@valdevra/valdevra-web-studio-sdk`)**: Expanded from `19` to `23` export entries (`.` plus `22` subpaths) by adding `./agents`, `./orchestration`, `./evaluation`, and `./autonomous-generator`. `StudioWorkspace` now exposes `modelRouter`, `toolsets`, `agentCredentials`, `agents`, `agentSessions`, `agentMemory`, `agentArtifacts`, `agentContext`, `agentApprovals`, `agentRuntime`, `planner`, `knowledge`, and `autonomousGenerator`, and calls `agents.disposeAll()` and `toolsets.disposeAll()` during `dispose()`.
+
 ## Renaming `@valdevra/studio-sdk` to `@valdevra/valdevra-web-studio-sdk`
 
 Ahead of initial GitHub/npm publication, the unified public package was renamed to align with the official **Valdevra Web Studio SDK (VWS)** identity:

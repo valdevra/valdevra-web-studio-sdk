@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Unified Valdevra Web Studio SDK (VWS) public entrypoint and modular workspace runtime.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk#readme",
   "repository": {
     "type": "git",
@@ -127,6 +128,26 @@
       "types": "./dist/subpaths/workflows.d.ts",
       "import": "./dist/subpaths/workflows.js",
       "default": "./dist/subpaths/workflows.js"
+    },
+    "./agents": {
+      "types": "./dist/subpaths/agents.d.ts",
+      "import": "./dist/subpaths/agents.js",
+      "default": "./dist/subpaths/agents.js"
+    },
+    "./orchestration": {
+      "types": "./dist/subpaths/orchestration.d.ts",
+      "import": "./dist/subpaths/orchestration.js",
+      "default": "./dist/subpaths/orchestration.js"
+    },
+    "./evaluation": {
+      "types": "./dist/subpaths/evaluation.d.ts",
+      "import": "./dist/subpaths/evaluation.js",
+      "default": "./dist/subpaths/evaluation.js"
+    },
+    "./autonomous-generator": {
+      "types": "./dist/subpaths/autonomous-generator.d.ts",
+      "import": "./dist/subpaths/autonomous-generator.js",
+      "default": "./dist/subpaths/autonomous-generator.js"
     }
   },
   "dependencies": {

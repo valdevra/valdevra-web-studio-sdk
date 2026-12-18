@@ -1,8 +1,9 @@
 {
   "name": "@valdevra/ai",
   "version": "0.5.0",
-  "description": "Provider-independent AI contracts, ToolBroker with RBAC/approval gating, and Valdevra Core integration interfaces.",
+  "description": "Provider-independent AI contracts, ModelRouter, native zero-dependency autonomous agent runtime, multi-agent orchestration, memory/context/artifacts, evaluation, and Valdevra Core interfaces.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/ai#readme",
   "repository": {
     "type": "git",
@@ -16,8 +17,11 @@
     "valdevra",
     "vws",
     "ai",
+    "agents",
+    "orchestration",
     "valdevra-core",
     "tools",
+    "evaluation",
     "contracts"
   ],
   "engines": {
@@ -35,6 +39,51 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./agents": {
+      "types": "./dist/agents.d.ts",
+      "import": "./dist/agents.js",
+      "default": "./dist/agents.js"
+    },
+    "./sessions": {
+      "types": "./dist/sessions.d.ts",
+      "import": "./dist/sessions.js",
+      "default": "./dist/sessions.js"
+    },
+    "./memory-artifacts": {
+      "types": "./dist/memory-artifacts.d.ts",
+      "import": "./dist/memory-artifacts.js",
+      "default": "./dist/memory-artifacts.js"
+    },
+    "./context": {
+      "types": "./dist/context.d.ts",
+      "import": "./dist/context.js",
+      "default": "./dist/context.js"
+    },
+    "./tools-extended": {
+      "types": "./dist/tools-extended.d.ts",
+      "import": "./dist/tools-extended.js",
+      "default": "./dist/tools-extended.js"
+    },
+    "./planning": {
+      "types": "./dist/planning.d.ts",
+      "import": "./dist/planning.js",
+      "default": "./dist/planning.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js",
+      "default": "./dist/runtime.js"
+    },
+    "./evaluation": {
+      "types": "./dist/evaluation.d.ts",
+      "import": "./dist/evaluation.js",
+      "default": "./dist/evaluation.js"
+    },
+    "./operations": {
+      "types": "./dist/operations.d.ts",
+      "import": "./dist/operations.js",
+      "default": "./dist/operations.js"
     }
   },
   "dependencies": {

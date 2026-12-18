@@ -28,9 +28,9 @@ export function UtilitiesView() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h1 className="text-lg font-semibold text-slate-900">
           Categorized Shared Utilities (<span className="font-mono">@valdevra/utilities</span>)
-        </h2>
+        </h1>
         <p className="mt-1 text-sm text-slate-600">
           Interactive verification of identity generation, traversal-safe path resolution, SemVer range matching, and prototype-safe merging.
         </p>
@@ -39,7 +39,7 @@ export function UtilitiesView() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Safe Path Guard */}
         <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">Path Traversal Guard</h3>
+          <h2 className="text-base font-semibold text-slate-900">Path Traversal Guard</h2>
           <div className="space-y-3">
             <div>
               <label htmlFor="util-root" className="block text-xs font-medium text-slate-600 mb-1">
@@ -80,7 +80,7 @@ export function UtilitiesView() {
 
         {/* SemVer Compatibility */}
         <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">SemVer Range Evaluator</h3>
+          <h2 className="text-base font-semibold text-slate-900">SemVer Range Evaluator</h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="util-ver" className="block text-xs font-medium text-slate-600 mb-1">
@@ -122,7 +122,7 @@ export function UtilitiesView() {
 
         {/* Branded ID Generator */}
         <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">Branded Identity Generator</h3>
+          <h2 className="text-base font-semibold text-slate-900">Branded Identity Generator</h2>
           <div className="flex items-end gap-3">
             <div className="flex-1">
               <label htmlFor="util-prefix" className="block text-xs font-medium text-slate-600 mb-1">
@@ -166,7 +166,7 @@ export function UtilitiesView() {
 
         {/* Prototype-Pollution Safe Deep Merge */}
         <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">Prototype-Safe Deep Merge</h3>
+          <h2 className="text-base font-semibold text-slate-900">Prototype-Safe Deep Merge</h2>
           <p className="text-xs text-slate-600">
             Incoming <span className="font-mono">__proto__</span>, <span className="font-mono">constructor</span>, and <span className="font-mono">prototype</span> keys are stripped automatically.
           </p>

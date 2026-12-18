@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Framework Adapter contracts, React/Next/Node adapters, npm compatibility inspector, and blocked Valdevra.js contract.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/frameworks#readme",
   "repository": {
     "type": "git",

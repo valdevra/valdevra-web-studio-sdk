@@ -217,6 +217,11 @@ describe('@valdevra/execution', () => {
     );
     // Development remains allowed without principal
     assert.equal(envs.define(proj.id, 'development', { PORT: '3000' }).protected, false);
+    // Colon-containing projectId and environment names never collide
+    envs.define('a:b', 'c' as never, { VAL: 'first' });
+    envs.define('a', 'b:c' as never, { VAL: 'second' });
+    assert.equal(envs.get('a:b', 'c' as never)?.variables['VAL'], 'first');
+    assert.equal(envs.get('a', 'b:c' as never)?.variables['VAL'], 'second');
 
     // Build diagnostics & cancellation
     const artifacts = new ArtifactRegistry(storage);

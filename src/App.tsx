@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   BookOpen,
+  Bot,
   Boxes,
   Cpu,
   Play,
@@ -10,6 +11,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import {
+  AUTONOMOUS_GENERATOR_STAGES,
   AuthorizationError,
   VWS_IDENTITY,
   ValdevraFrameworkUnavailableError,
@@ -19,6 +21,7 @@ import { OverviewView } from './components/OverviewView';
 import { CoreEngineView } from './components/CoreEngineView';
 import { SecurityProjectsView } from './components/SecurityProjectsView';
 import { ExecutionWorkflowView } from './components/ExecutionWorkflowView';
+import { AgentsGeneratorView } from './components/AgentsGeneratorView';
 import { ConfigurationView } from './components/ConfigurationView';
 import { UtilitiesView } from './components/UtilitiesView';
 import { DocsView } from './components/DocsView';
@@ -28,6 +31,7 @@ type NavTabId =
   | 'core'
   | 'projects'
   | 'execution'
+  | 'agents'
   | 'configuration'
   | 'utilities'
   | 'docs';
@@ -44,6 +48,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { id: 'core', label: 'Core Engine & DI', breadcrumb: 'Core Engine & DI', icon: Cpu },
   { id: 'projects', label: 'Security & Projects', breadcrumb: 'Security, Blueprints & Projects', icon: ShieldCheck },
   { id: 'execution', label: 'Execution, AI & Flows', breadcrumb: 'Execution, AI & Workflows', icon: Rocket },
+  { id: 'agents', label: 'Agents & Generator', breadcrumb: 'Agents & Autonomous Generator', icon: Bot },
   { id: 'configuration', label: 'Configuration', breadcrumb: 'Configuration Engine', icon: Settings2 },
   { id: 'utilities', label: 'Types & Utilities', breadcrumb: 'Types & Utilities', icon: Wrench },
   { id: 'docs', label: VWS_IDENTITY.documentationName, breadcrumb: `${VWS_IDENTITY.documentationName} & ADRs`, icon: BookOpen },
@@ -183,6 +188,21 @@ export default function App() {
       const procStopped = await ws.runtime.stopProcess(proc.id, ws.systemPrincipal);
       const trackedRuns = ws.workflows.listRuns().length;
 
+      ws.agents.register({
+        id: 'smoke-agent',
+        name: 'Smoke Agent',
+        role: 'verifier',
+        type: 'custom',
+        allowedTools: [],
+        handler: () => ({ output: 'agent-ok' }),
+      });
+      const agentRun = await ws.agentRuntime.run({
+        agentId: 'smoke-agent',
+        projectId: project.id,
+        objective: 'Verify runtime',
+        principal: ws.systemPrincipal,
+      });
+
       if (
         project.status === 'active' &&
         techProfile.totalFiles === 3 &&
@@ -198,11 +218,13 @@ export default function App() {
         wf.status === 'completed' &&
         trackedRuns === 1 &&
         proc.status === 'running' &&
-        procStopped.status === 'stopped'
+        procStopped.status === 'stopped' &&
+        agentRun.status === 'completed' &&
+        AUTONOMOUS_GENERATOR_STAGES.length === 30
       ) {
         setSmokeResult({
           ok: true,
-          summary: `Verified 16-package ${VWS_IDENTITY.sdkReference} live in browser: session + ApiRouter (200), blueprint active, archive/restore ok, tech detector (${techProfile.languages.length} lang), artifact ${build.artifact?.checksum}, RBAC prod gate, async health & rollback verified, runtime process started/stopped, Valdevra.js blocked, AI stream workflow tracked (${ws.studio.id}).`,
+          summary: `Verified 16-package ${VWS_IDENTITY.sdkReference} live in browser: session + ApiRouter (200), blueprint active, archive/restore ok, tech detector (${techProfile.languages.length} lang), artifact ${build.artifact?.checksum}, RBAC prod gate, async health & rollback verified, runtime process started/stopped, agent runtime ok, 30-stage generator catalog ready, Valdevra.js blocked, AI stream workflow tracked (${ws.studio.id}).`,
         });
       } else {
         setSmokeResult({ ok: false, summary: 'One or more full SDK assertions failed.' });
@@ -334,7 +356,7 @@ export default function App() {
             <div
               role="status"
               data-testid="foundation-check-banner"
-              className={`px-4 py-3 rounded-lg border text-xs font-mono flex items-center justify-between gap-4 ${
+              className={`px-4 py-3 rounded-lg border text-xs font-mono flex items-start justify-between gap-4 ${
                 smokeResult.ok
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                   : 'bg-rose-50 border-rose-200 text-rose-900'
@@ -356,6 +378,7 @@ export default function App() {
           {activeTab === 'core' && <CoreEngineView />}
           {activeTab === 'projects' && <SecurityProjectsView />}
           {activeTab === 'execution' && <ExecutionWorkflowView />}
+          {activeTab === 'agents' && <AgentsGeneratorView />}
           {activeTab === 'configuration' && <ConfigurationView />}
           {activeTab === 'utilities' && <UtilitiesView />}
           {activeTab === 'docs' && <DocsView />}

@@ -63,12 +63,17 @@ jobs:
             echo "Packing $dir..."
             bun pm pack --cwd "$dir" --destination "$PACK_DIR" --quiet > /dev/null
           done
+          REPO_ROOT="$(pwd)"
           PACK_DIR="$PACK_DIR" node --input-type=module <<'EOF'
           import { execFileSync } from 'node:child_process';
           import fs from 'node:fs';
           import path from 'node:path';
           const dir = process.env.PACK_DIR;
-          for (const tgz of fs.readdirSync(dir).sort()) {
+          const consumerModules = path.join(dir, 'consumer', 'node_modules');
+          fs.mkdirSync(consumerModules, { recursive: true });
+          const tgzs = fs.readdirSync(dir).filter((f) => f.endsWith('.tgz')).sort();
+          if (tgzs.length !== 16) throw new Error(`Expected 16 packed tarballs, found ${tgzs.length}`);
+          for (const tgz of tgzs) {
             const full = path.join(dir, tgz);
             const files = execFileSync('tar', ['-tzf', full], { encoding: 'utf8' }).trim().split('\n');
             const pkg = JSON.parse(execFileSync('tar', ['-xOzf', full, 'package/package.json'], { encoding: 'utf8' }));
@@ -78,9 +83,18 @@ jobs:
             for (const [dep, ver] of Object.entries(pkg.dependencies ?? {})) {
               if (String(ver).startsWith('workspace:')) throw new Error(`${tgz} contains unresolved ${dep}@${ver}`);
             }
+            const target = path.join(consumerModules, pkg.name);
+            fs.mkdirSync(target, { recursive: true });
+            execFileSync('tar', ['-xzf', full, '-C', target, '--strip-components=1']);
           }
-          console.log('Verified all 16 packed tarballs.');
+          fs.writeFileSync(path.join(dir, 'consumer', 'package.json'), JSON.stringify({ name: 'vws-tarball-smoke', private: true, type: 'module' }));
+          console.log(`Verified and unpacked all ${tgzs.length} packed tarballs.`);
           EOF
+          cp -R "${REPO_ROOT}/examples" "${PACK_DIR}/consumer/examples"
+          for file in "${PACK_DIR}/consumer/examples"/*.ts; do
+            echo "Running $(basename "$file") against packed tarballs..."
+            "${REPO_ROOT}/node_modules/.bin/tsx" "$file" > /dev/null
+          done
 
       - name: Publish packages in topological order
         if: github.event_name == 'push' || inputs.dry_run == false
@@ -93,12 +107,23 @@ jobs:
             echo "NPM_TOKEN secret is required to publish packages." >&2
             exit 1
           fi
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          NPM_TAG="latest"
+          if [[ "${PKG_VERSION}" == *-* ]]; then
+            PRERELEASE="${PKG_VERSION#*-}"
+            CHANNEL="${PRERELEASE%%.*}"
+            case "${CHANNEL}" in
+              alpha|beta|rc|next) NPM_TAG="${CHANNEL}" ;;
+              *) NPM_TAG="next" ;;
+            esac
+            echo "Detected prerelease version ${PKG_VERSION}; publishing with --tag ${NPM_TAG}."
+          fi
           ORDER=(
             types utilities core configuration security authentication api
             events infrastructure projects frameworks generator execution
             ai workflows sdk
           )
           for pkg in "${ORDER[@]}"; do
-            echo "Publishing packages/$pkg..."
-            (cd "packages/$pkg" && bun publish --access public --tolerate-republish)
+            echo "Publishing packages/$pkg (tag: ${NPM_TAG})..."
+            (cd "packages/$pkg" && bun publish --access public --tag "${NPM_TAG}" --tolerate-republish)
           done

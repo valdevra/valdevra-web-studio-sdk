@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Runtime executor, Sandbox isolation contracts, Build pipeline, EnvironmentManager, ArtifactRegistry, and gated DeploymentEngine.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/execution#readme",
   "repository": {
     "type": "git",

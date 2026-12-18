@@ -155,9 +155,9 @@ export function CoreEngineView() {
       <section aria-labelledby="lifecycle-heading" className="bg-white border border-slate-200 rounded-lg p-6 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 id="lifecycle-heading" className="text-lg font-semibold text-slate-900">
+            <h1 id="lifecycle-heading" className="text-lg font-semibold text-slate-900">
               SDK Instance &amp; Lifecycle State Machine
-            </h2>
+            </h1>
             <p className="mt-1 text-sm text-slate-600">
               Drive a live <span className="font-mono text-slate-800">@valdevra/core</span> StudioInstance across its 10-state lifecycle FSM.
             </p>
@@ -268,9 +268,9 @@ export function CoreEngineView() {
         <div className="lg:col-span-7 bg-white border border-slate-200 rounded-lg p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 id="di-heading" className="text-base font-semibold text-slate-900">
+              <h2 id="di-heading" className="text-base font-semibold text-slate-900">
                 Service Registry &amp; Dependency Injection
-              </h3>
+              </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Registered services in active container ({registrations.length} tokens)
               </p>
@@ -336,9 +336,9 @@ export function CoreEngineView() {
         <div className="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900">
                 Sensitive-Data Log Redaction
-              </h3>
+              </h2>
               <p className="text-xs text-slate-600 mt-1">
                 Emit a structured log with sensitive fields (<code className="font-mono text-slate-800">apiKey</code>,{' '}
                 <code className="font-mono text-slate-800">password</code>) to verify automatic masking before transport storage.
@@ -371,9 +371,9 @@ export function CoreEngineView() {
       {/* Structured Log Table */}
       <section aria-labelledby="logs-heading" className="bg-white border border-slate-200 rounded-lg overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-          <h3 id="logs-heading" className="text-base font-semibold text-slate-900">
+          <h2 id="logs-heading" className="text-base font-semibold text-slate-900">
             MemoryLogTransport Buffer ({logs.length} records)
-          </h3>
+          </h2>
           <button
             type="button"
             onClick={() => {

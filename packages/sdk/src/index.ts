@@ -15,3 +15,4 @@ export * from '@valdevra/ai';
 export * from '@valdevra/workflows';
 export * from './identity.ts';
 export * from './workspace.ts';
+export * from './autonomous-generator.ts';

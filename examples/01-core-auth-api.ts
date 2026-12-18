@@ -1,4 +1,4 @@
-import { createStudioWorkspace } from '../packages/sdk/src/index.ts';
+import { createStudioWorkspace } from '@valdevra/valdevra-web-studio-sdk';
 
 async function main() {
   const ws = createStudioWorkspace({ name: 'Example Core & API Studio', logLevel: 'info' });

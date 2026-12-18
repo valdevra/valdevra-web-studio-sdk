@@ -10,7 +10,7 @@ Thank you for contributing to the **Valdevra Web Studio SDK (VWS)** monorepo (`v
 4. **Honest Contracts**:
    - Never fabricate or invent **Valdevra.js** APIs while no upstream repository exists in this workspace. `ValdevraFrameworkAdapter` must stay explicitly blocked until the official specification is added.
    - Never claim in-memory adapters (`InMemoryStorageAdapter`, `InMemoryDatabaseAdapter`, `InMemoryCheckpointStore`, `InMemoryExecutionHistoryStore`) are durable across restarts, or that `ContractTestAiProvider` is a live LLM, or that the default `SandboxManager` provides OS/VM isolation.
-   - Keep `@valdevra/ai` focused on reusable contracts and infrastructure without duplicating Valdevra Core's agent orchestration loop.
+   - Keep `@valdevra/ai` focused on provider-independent contracts and the native zero-dependency agent runtime/orchestration layer without bundling external LLM SDKs, remote transports, or external execution runtimes.
 5. **Security by Default**: Guard mutating or sensitive operations through `AuthorizationEngine`, isolate third-party listeners/hooks, bound all in-memory logs and histories, and validate relative paths via `resolveSafeRelativePath`.
 
 ## Local Workflow
@@ -24,7 +24,7 @@ npm run check
 
 Individual scripts:
 - `npm run build:packages` — Compile all 16 workspace packages (`.js` + `.d.ts`).
-- `npm run validate:packages` — Verify publish metadata, `VWS_IDENTITY` parity, `0.5.0` version lockstep, READMEs, dynamic ESM imports, zero unintended Node builtin imports, and zero circular dependencies.
+- `npm run validate:packages` — Verify publish metadata, `VWS_IDENTITY` parity, workspace version lockstep, READMEs, dynamic ESM imports, zero unintended Node builtin imports, and zero circular dependencies.
 - `npm run test:sdk` — Execute `node:test` unit, type-contract, integration, and E2E suites.
 - `npm run bench` — Run the performance and ESM footprint benchmark suite.
 - `npm run lint` — Run strict root TypeScript typechecking (`tsc --noEmit`).

@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Sequential, parallel, and conditional WorkflowEngine with retries, timeouts, cancellation, idempotency, and checkpoints.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/workflows#readme",
   "repository": {
     "type": "git",

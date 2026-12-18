@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Typed EventBus and prioritized lifecycle HookManager with timeout, cancellation, and authorization enforcement.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/events#readme",
   "repository": {
     "type": "git",

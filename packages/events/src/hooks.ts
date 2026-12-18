@@ -12,18 +12,33 @@ import {
   type SecurityPrincipal,
 } from '@valdevra/security';
 
-export type HookCategory = 'sdk' | 'project' | 'capability' | 'plugin' | 'custom';
+export type HookCategory =
+  | 'sdk'
+  | 'project'
+  | 'capability'
+  | 'module'
+  | 'plugin'
+  | 'extension'
+  | 'agent'
+  | 'model'
+  | 'tool'
+  | 'generator'
+  | 'build'
+  | 'test'
+  | 'deployment'
+  | 'workflow'
+  | 'custom';
 
 export const STANDARD_HOOK_POINTS = Object.freeze({
-  SDK: {
+  SDK: Object.freeze({
     BEFORE_INIT: 'sdk:beforeInit',
     AFTER_INIT: 'sdk:afterInit',
     BEFORE_START: 'sdk:beforeStart',
     AFTER_START: 'sdk:afterStart',
     BEFORE_STOP: 'sdk:beforeStop',
     AFTER_STOP: 'sdk:afterStop',
-  },
-  PROJECT: {
+  }),
+  PROJECT: Object.freeze({
     BEFORE_CREATE: 'project:beforeCreate',
     AFTER_CREATE: 'project:afterCreate',
     BEFORE_UPDATE: 'project:beforeUpdate',
@@ -31,19 +46,77 @@ export const STANDARD_HOOK_POINTS = Object.freeze({
     BEFORE_DELETE: 'project:beforeDelete',
     AFTER_DELETE: 'project:afterDelete',
     INITIALIZE: 'project:initialize',
-  },
-  CAPABILITY: {
+  }),
+  CAPABILITY: Object.freeze({
     BEFORE_INSTALL: 'capability:beforeInstall',
     AFTER_INSTALL: 'capability:afterInstall',
     BEFORE_ACTIVATE: 'capability:beforeActivate',
     AFTER_ACTIVATE: 'capability:afterActivate',
-  },
-  PLUGIN: {
+  }),
+  MODULE: Object.freeze({
+    BEFORE_INSTALL: 'module:beforeInstall',
+    AFTER_INSTALL: 'module:afterInstall',
+    BEFORE_ENABLE: 'module:beforeEnable',
+    AFTER_ENABLE: 'module:afterEnable',
+    BEFORE_DISABLE: 'module:beforeDisable',
+  }),
+  PLUGIN: Object.freeze({
     BEFORE_INSTALL: 'plugin:beforeInstall',
     BEFORE_EXECUTE: 'plugin:beforeExecute',
     AFTER_EXECUTE: 'plugin:afterExecute',
     BEFORE_REMOVE: 'plugin:beforeRemove',
-  },
+  }),
+  EXTENSION: Object.freeze({
+    BEFORE_REGISTER: 'extension:beforeRegister',
+    AFTER_REGISTER: 'extension:afterRegister',
+    BEFORE_UNREGISTER: 'extension:beforeUnregister',
+  }),
+  AGENT: Object.freeze({
+    BEFORE_INPUT: 'agent:beforeInput',
+    BEFORE_START: 'agent:beforeStart',
+    AFTER_COMPLETE: 'agent:afterComplete',
+    ON_ERROR: 'agent:onError',
+    BEFORE_DELEGATE: 'agent:beforeDelegate',
+    BEFORE_FINAL_RESPONSE: 'agent:beforeFinalResponse',
+  }),
+  MODEL: Object.freeze({
+    BEFORE_REQUEST: 'model:beforeRequest',
+    AFTER_RESPONSE: 'model:afterResponse',
+    ON_ERROR: 'model:onError',
+  }),
+  TOOL: Object.freeze({
+    BEFORE_INVOKE: 'tool:beforeInvoke',
+    AFTER_INVOKE: 'tool:afterInvoke',
+    ON_APPROVAL_REQUIRED: 'tool:onApprovalRequired',
+    ON_ERROR: 'tool:onError',
+  }),
+  GENERATOR: Object.freeze({
+    BEFORE_RUN: 'generator:beforeRun',
+    BEFORE_STAGE: 'generator:beforeStage',
+    AFTER_STAGE: 'generator:afterStage',
+    ON_GATE_FAILED: 'generator:onGateFailed',
+    AFTER_RUN: 'generator:afterRun',
+  }),
+  BUILD: Object.freeze({
+    BEFORE_BUILD: 'build:beforeBuild',
+    AFTER_BUILD: 'build:afterBuild',
+    ON_ERROR: 'build:onError',
+  }),
+  TEST: Object.freeze({
+    BEFORE_RUN: 'test:beforeRun',
+    AFTER_RUN: 'test:afterRun',
+  }),
+  DEPLOYMENT: Object.freeze({
+    BEFORE_DEPLOY: 'deployment:beforeDeploy',
+    AFTER_DEPLOY: 'deployment:afterDeploy',
+    BEFORE_ROLLBACK: 'deployment:beforeRollback',
+  }),
+  WORKFLOW: Object.freeze({
+    BEFORE_RUN: 'workflow:beforeRun',
+    BEFORE_STEP: 'workflow:beforeStep',
+    AFTER_STEP: 'workflow:afterStep',
+    AFTER_RUN: 'workflow:afterRun',
+  }),
 } as const);
 
 export interface HookPermissionRequirement {

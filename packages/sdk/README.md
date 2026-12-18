@@ -8,14 +8,14 @@
 - **Dependencies:** All 15 downstream `@valdevra/*` domain packages
 
 ## Purpose
-Exposes `VWS_IDENTITY`, `createStudioWorkspace()` (aliased as `createVwsWorkspace()`), and all VWS SDK subsystems in one strongly-typed workspace, alongside 18 modular subpath exports (`19` export entries including `.`):
+Exposes `VWS_IDENTITY`, `createStudioWorkspace()` (aliased as `createVwsWorkspace()`), `AutonomousAppGenerator`, and all VWS SDK subsystems in one strongly-typed workspace, alongside `22` modular subpath exports (`23` export entries including `.`):
 
 - `.` — Full unified VWS SDK surface
 - `./types`, `./utilities`, `./core`, `./configuration`
 - `./security`, `./authentication`, `./api`
 - `./events`, `./infrastructure`, `./projects`, `./plugins`, `./extensions`
 - `./frameworks`, `./languages`, `./generator`
-- `./execution`, `./ai`, `./workflows`
+- `./execution`, `./ai`, `./agents`, `./orchestration`, `./evaluation`, `./autonomous-generator`, `./workflows`
 
 ## Installation
 ```bash

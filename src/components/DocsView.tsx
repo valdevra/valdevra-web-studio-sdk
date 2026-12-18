@@ -22,7 +22,7 @@ export function DocsView() {
           {VWS_IDENTITY.documentationName}
         </h1>
         <p className="text-sm text-slate-600">
-          Technical reference, governance files, and architecture decisions for <span className="font-medium text-slate-800">{VWS_IDENTITY.fullName}</span> (<span className="font-mono text-slate-800">{VWS_IDENTITY.packageName}</span>).
+          Technical reference, governance files, and architecture decisions for <span className="font-medium text-slate-800">{VWS_IDENTITY.fullName}</span> (<span className="font-mono text-slate-800 sm:whitespace-nowrap">{VWS_IDENTITY.packageName}</span>).
         </p>
       </section>
 
@@ -53,12 +53,20 @@ export function DocsView() {
             <div className="mt-1">Domain-by-domain contracts across Foundations, Core, Auth/API, Storage, Execution, AI, and Workflows.</div>
           </div>
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <div className="font-mono font-semibold text-slate-900">docs/agent-system.md</div>
+            <div className="mt-1">Autonomous agent runtime, 5-scope sessions, scoped memory, versioned artifacts, planning, and evaluation.</div>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <div className="font-mono font-semibold text-slate-900">docs/autonomous-generator.md</div>
+            <div className="mt-1">30-stage <code className="font-mono">AutonomousAppGenerator</code>, 5 modes, 6 quality gates, checkpoints, and honest delivery reports.</div>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <div className="font-mono font-semibold text-slate-900">docs/compatibility-matrix.md</div>
             <div className="mt-1">Framework adapter support matrix, 12-language disclosures, and durability/isolation guarantees.</div>
           </div>
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <div className="font-mono font-semibold text-slate-900">docs/developer-guide.md</div>
-            <div className="mt-1">Subpath exports, testing layers, SemVer deprecation/migration policy, and CI validation commands.</div>
+            <div className="mt-1">Subpath exports, testing layers, SemVer deprecation policy, CI validation, and the release workflow.</div>
           </div>
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <div className="font-mono font-semibold text-slate-900">docs/migration-guide.md</div>

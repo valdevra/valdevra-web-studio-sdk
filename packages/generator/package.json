@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Template rendering engine with conflict detection/dry-run and composable project BlueprintEngine.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/generator#readme",
   "repository": {
     "type": "git",

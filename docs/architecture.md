@@ -20,10 +20,10 @@ Every dependency edge flows strictly downward with zero circular references:
    - `@valdevra/frameworks` (`types`, `utilities`, `core`, `projects`)
    - `@valdevra/generator` (`types`, `utilities`, `core`, `security`, `infrastructure`, `projects`, `frameworks`)
    - `@valdevra/execution` (`types`, `utilities`, `core`, `security`, `infrastructure`, `projects`)
-   - `@valdevra/ai` (`types`, `utilities`, `core`, `security`, `projects`)
+   - `@valdevra/ai` (`types`, `utilities`, `core`, `security`, `projects`; `10` export entries covering provider routing, agent runtime, sessions, memory/artifacts, context, planning, evaluation, and interop contracts)
    - `@valdevra/workflows` (`types`, `utilities`, `core`, `events`)
 4. **Tier 3 (Unified Facade)**
-   - `@valdevra/valdevra-web-studio-sdk` (`packages/sdk`, re-exports all 15 domain packages + `VWS_IDENTITY` + `createStudioWorkspace()` / `createVwsWorkspace()` + 18 subpath exports including `./languages`, `./plugins`, and `./extensions` — 19 export entries total including `.`)
+   - `@valdevra/valdevra-web-studio-sdk` (`packages/sdk`, re-exports all 15 domain packages + `VWS_IDENTITY` + `createStudioWorkspace()` / `createVwsWorkspace()` + `AutonomousAppGenerator` + `22` subpath exports including `./languages`, `./plugins`, `./extensions`, `./agents`, `./orchestration`, `./evaluation`, and `./autonomous-generator` — `23` export entries total including `.`)
 
 ## 1.5. Web-Only SDK vs. Universal Project Targets
 

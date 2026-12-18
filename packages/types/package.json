@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Zero-dependency shared TypeScript contracts and primitives for the Valdevra Web Studio SDK (VWS).",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/types#readme",
   "repository": {
     "type": "git",

@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Storage abstractions, project-scoped safe filesystem, database adapter contracts, and migration runner.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/infrastructure#readme",
   "repository": {
     "type": "git",

@@ -23,24 +23,25 @@ const packages = [
 
 const rootDir = process.cwd();
 const needsForce = packages.some((pkg) => {
+  const js = path.resolve(rootDir, 'packages', pkg, 'dist', 'index.js');
   const dts = path.resolve(rootDir, 'packages', pkg, 'dist', 'index.d.ts');
-  return !fs.existsSync(dts);
+  return !fs.existsSync(js) || !fs.existsSync(dts);
 });
 
 const tscArgs = ['-b', 'tsconfig.packages.json', ...(needsForce ? ['--force'] : [])];
-const localTsc = path.resolve(
-  rootDir,
-  'node_modules',
-  '.bin',
-  process.platform === 'win32' ? 'tsc.cmd' : 'tsc',
-);
+const tscScript = path.resolve(rootDir, 'node_modules', 'typescript', 'bin', 'tsc');
 console.log(
   `Building all ${packages.length} Valdevra Web Studio SDK (VWS) packages via TypeScript project references${needsForce ? ' (--force)' : ''}...`,
 );
-if (fs.existsSync(localTsc)) {
-  execFileSync(localTsc, tscArgs, { cwd: rootDir, stdio: 'inherit' });
+if (fs.existsSync(tscScript)) {
+  execFileSync(process.execPath, [tscScript, ...tscArgs], { cwd: rootDir, stdio: 'inherit' });
 } else {
-  execFileSync('npx', ['tsc', ...tscArgs], { cwd: rootDir, stdio: 'inherit' });
+  const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+  execFileSync(npxCmd, ['tsc', ...tscArgs], {
+    cwd: rootDir,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
 }
 
 function walkFiles(dir, suffix, out = []) {

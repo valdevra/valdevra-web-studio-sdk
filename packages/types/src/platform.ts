@@ -41,7 +41,10 @@ export type ConfigCategory =
   | 'framework'
   | 'language'
   | 'environment'
-  | 'runtime';
+  | 'runtime'
+  | 'agent'
+  | 'workflow'
+  | 'generator';
 
 export type ConfigEnvironment =
   | 'development'
@@ -84,7 +87,12 @@ export type PermissionScope =
   | 'database'
   | 'runtime'
   | 'deployment'
-  | 'secret';
+  | 'secret'
+  | 'agent'
+  | 'memory'
+  | 'artifact'
+  | 'workflow'
+  | 'generator';
 
 export interface EventEnvelope<TPayload = unknown> {
   readonly id: string;

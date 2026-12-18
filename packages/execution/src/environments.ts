@@ -66,12 +66,12 @@ export class EnvironmentManager {
       protected: name === 'production' || name === 'staging',
       updatedAt: createTimestamp(),
     };
-    this.environments.set(`${projectId}:${name}`, record);
+    this.environments.set(this.keyFor(projectId, name), record);
     return record;
   }
 
   public get(projectId: string, name: ConfigEnvironment): EnvironmentRecord | undefined {
-    return this.environments.get(`${projectId}:${name}`);
+    return this.environments.get(this.keyFor(projectId, name));
   }
 
   public list(projectId: string): readonly EnvironmentRecord[] {
@@ -83,7 +83,7 @@ export class EnvironmentManager {
     name: ConfigEnvironment,
     requiredVariables: readonly string[],
   ): EnvironmentValidationResult {
-    const env = this.environments.get(`${projectId}:${name}`);
+    const env = this.environments.get(this.keyFor(projectId, name));
     if (!env) {
       return {
         projectId,
@@ -108,12 +108,16 @@ export class EnvironmentManager {
   }
 
   public exportSafe(projectId: string, name: ConfigEnvironment): Readonly<Record<string, unknown>> {
-    const env = this.environments.get(`${projectId}:${name}`);
+    const env = this.environments.get(this.keyFor(projectId, name));
     if (!env) {
       throw new OperationalError(`Environment "${name}" not defined for project "${projectId}".`, {
         code: 'ENVIRONMENT_NOT_FOUND',
       });
     }
     return redactObject(env.variables);
+  }
+
+  private keyFor(projectId: string, name: ConfigEnvironment): string {
+    return JSON.stringify([projectId, name]);
   }
 }

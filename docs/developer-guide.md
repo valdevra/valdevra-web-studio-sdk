@@ -7,7 +7,7 @@ Import the unified **VWS SDK** facade or pull only the domain module required fo
 ```ts
 import { createStudioWorkspace } from '@valdevra/valdevra-web-studio-sdk';
 
-// Selective tree-shakeable subpaths (19 export entries total including '.')
+// Selective tree-shakeable subpaths (23 export entries total including '.')
 import { ServiceRegistry, createServiceToken } from '@valdevra/valdevra-web-studio-sdk/core';
 import { AuthorizationEngine } from '@valdevra/valdevra-web-studio-sdk/security';
 import { SessionManager } from '@valdevra/valdevra-web-studio-sdk/authentication';
@@ -15,12 +15,17 @@ import { ApiRouter } from '@valdevra/valdevra-web-studio-sdk/api';
 import { ProjectManager, CapabilityRegistry } from '@valdevra/valdevra-web-studio-sdk/projects';
 import { PluginHost } from '@valdevra/valdevra-web-studio-sdk/plugins';
 import { ExtensionRegistry } from '@valdevra/valdevra-web-studio-sdk/extensions';
+import { AgentRegistry, AgentSessionManager } from '@valdevra/valdevra-web-studio-sdk/agents';
+import { AgentRuntime, PlanningEngine } from '@valdevra/valdevra-web-studio-sdk/orchestration';
+import { AgentEvaluator, AgentRecorder } from '@valdevra/valdevra-web-studio-sdk/evaluation';
+import { AutonomousAppGenerator } from '@valdevra/valdevra-web-studio-sdk/autonomous-generator';
 ```
 
-See runnable end-to-end scripts in [`examples/`](../examples/):
+See runnable end-to-end scripts in [`examples/`](../examples/) (run `npm run build:packages` first before invoking `npx tsx examples/<file>.ts`, as each example imports `@valdevra/valdevra-web-studio-sdk`):
 - `examples/01-core-auth-api.ts` — Core DI, `SessionManager`, RBAC `AuthorizationEngine`, and `ApiRouter`
 - `examples/02-projects-build-deploy.ts` — Blueprints, `BuildEngine`, `ArtifactRegistry`, and RBAC `DeploymentEngine` + rollback
 - `examples/03-ai-workflows.ts` — `AiRegistry` streaming, `ToolBroker`, and `DatabaseCheckpointStore` workflow resume
+- `examples/04-agents-and-generator.ts` — `AgentRuntime`, approval pause/resume, `ModelRouter`, `AgentEvaluator`, and `AutonomousAppGenerator` supervised run
 
 ---
 
@@ -40,7 +45,7 @@ See runnable end-to-end scripts in [`examples/`](../examples/):
 
 ## 3. Versioning, Breaking Change & Deprecation Policy
 
-1. **Semantic Versioning (`MAJOR.MINOR.PATCH`)**: Every package follows SemVer. All 16 packages in the `@valdevra/*` workspace track `0.5.0` in lockstep with the root `package.json` (verified by `npm run validate:packages`).
+1. **Semantic Versioning (`MAJOR.MINOR.PATCH`)**: Every package follows SemVer. All 16 packages in the `@valdevra/*` workspace track the same version in lockstep with the root `package.json` (verified by `npm run validate:packages`).
 2. **Deprecation Window**: Public symbols slated for removal are annotated with `@deprecated` JSDoc notices plus a documented replacement across at least one minor release before removal in a major version bump.
 3. **Migration & Changelog**: Breaking contract adjustments are recorded in [`CHANGELOG.md`](../CHANGELOG.md) with explicit before/after examples.
 4. **External Blocker Policy**: Features gated on absent external dependencies (`ValdevraFrameworkAdapter` for `valdevra-js`) stay marked `Blocked` in [`docs/compatibility-matrix.md`](./compatibility-matrix.md) and throw typed `ValdevraFrameworkUnavailableError` until real upstream contracts are verified.
@@ -60,7 +65,7 @@ See runnable end-to-end scripts in [`examples/`](../examples/):
 
 Releases are automated via [`.github/workflows/release.yml`](../.github/workflows/release.yml):
 
-1. Bump the lockstep version in the root `package.json`, every `packages/*/package.json`, and `packages/sdk/src/identity.ts`, then run `npm run check`.
-2. Update [`CHANGELOG.md`](../CHANGELOG.md) (and [`docs/migration-guide.md`](./migration-guide.md) for any breaking changes).
-3. Test packaging with **Actions -> Release -> Run workflow** using the default `dry_run: true` option. This builds all 16 packages, packs tarballs via `bun pm pack`, and verifies `LICENSE`, `README.md`, `dist/`, and rewritten `workspace:*` dependency versions.
-4. Configure an `NPM_TOKEN` repository secret with publish access to `@valdevra/*`, then push a matching tag (`git tag vX.Y.Z && git push origin vX.Y.Z`). The workflow checks that the tag matches `package.json` and publishes all 16 packages in topological order using `bun publish --access public --tolerate-republish`.
+1. Bump the lockstep version in the root `package.json`, every `packages/*/package.json`, and `packages/sdk/src/identity.ts`, run `bun install` so workspace versions in `bun.lock` stay synchronized (required by `bun install --frozen-lockfile` in CI), then run `npm run check`.
+2. Update [`CHANGELOG.md`](../CHANGELOG.md) (and [`docs/migration-guide.md`](./migration-guide.md) for breaking changes, plus [`SECURITY.md`](../SECURITY.md) supported versions on minor/major bumps).
+3. Test packaging with **Actions -> Release -> Run workflow** using the default `dry_run: true` option. This builds all 16 packages, packs tarballs via `bun pm pack`, verifies `LICENSE`, `README.md`, `dist/`, and rewritten `workspace:*` dependency versions, unpacks them into an isolated folder, and executes every script in `examples/` against the packed output.
+4. Configure an `NPM_TOKEN` repository secret with publish access to `@valdevra/*`, then push a matching tag (`git tag vX.Y.Z && git push origin vX.Y.Z`). The workflow checks that the tag matches `package.json`, selects an appropriate npm dist-tag automatically for prerelease versions (`alpha`, `beta`, `rc`, `next`, or `latest` for stable releases), and publishes all 16 packages in topological order using `bun publish --access public --tag <tag> --tolerate-republish`.

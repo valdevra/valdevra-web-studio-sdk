@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Schema-validated, immutable, secret-safe configuration engine for the Valdevra Web Studio SDK (VWS).",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/configuration#readme",
   "repository": {
     "type": "git",

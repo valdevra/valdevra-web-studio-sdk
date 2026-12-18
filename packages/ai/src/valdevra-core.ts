@@ -1,18 +1,102 @@
+import type { PermissionScope } from '@valdevra/types';
 import {
   createId,
   createTimestamp,
   deepClone,
   deepFreeze,
   measureExecution,
+  retryWithBackoff,
   withTimeout,
+  type CancellationToken,
 } from '@valdevra/utilities';
-import { OperationalError, normalizeError } from '@valdevra/core';
+import { OperationalError, ValidationError, normalizeError } from '@valdevra/core';
 import {
   AuthorizationError,
   type AuthorizationEngine,
   type SecurityPrincipal,
 } from '@valdevra/security';
 import type { ProjectRecord } from '@valdevra/projects';
+
+export type AgentType =
+  | 'llm'
+  | 'sequential'
+  | 'parallel'
+  | 'loop'
+  | 'custom'
+  | 'tool_using'
+  | 'coordinator'
+  | 'planner'
+  | 'research'
+  | 'coder'
+  | 'reviewer'
+  | 'debugger'
+  | 'verifier';
+
+export interface AgentExecutionLimits {
+  readonly maxSteps?: number;
+  readonly maxToolCalls?: number;
+  readonly timeoutMs?: number;
+  readonly maxDelegationDepth?: number;
+  readonly maxIterations?: number;
+}
+
+export interface AgentCustomHandlerInput {
+  readonly objective: string;
+  readonly projectId: string;
+  readonly sessionId: string;
+  readonly agentId: string;
+  readonly state: Readonly<Record<string, unknown>>;
+  readonly messages: readonly { readonly role: string; readonly content: string }[];
+  readonly principal: SecurityPrincipal;
+  readonly token?: CancellationToken;
+}
+
+export interface AgentCustomHandlerOutput {
+  readonly output: string;
+  readonly data?: unknown;
+  readonly statePatch?: Readonly<Record<string, unknown>>;
+  readonly nextAgentId?: string | 'done';
+}
+
+export type AgentCustomHandler = (
+  input: AgentCustomHandlerInput,
+) => Promise<AgentCustomHandlerOutput> | AgentCustomHandlerOutput;
+
+export interface ToolCredentialReference {
+  readonly name: string;
+  readonly scope: string;
+  readonly required?: boolean;
+}
+
+export interface ToolCredentialProvider {
+  resolve(input: {
+    readonly name: string;
+    readonly scope: string;
+    readonly projectId: string;
+    readonly principal: SecurityPrincipal;
+  }): Promise<string | undefined> | string | undefined;
+}
+
+export type AgentToolKind =
+  | 'function'
+  | 'async'
+  | 'long_running'
+  | 'streaming'
+  | 'authenticated'
+  | 'structured'
+  | 'agent'
+  | 'builtin'
+  | 'custom';
+
+export interface AgentToolExecutionContext {
+  readonly projectId: string;
+  readonly principal: SecurityPrincipal;
+  readonly sessionId?: string;
+  readonly agentId?: string;
+  readonly token?: CancellationToken;
+  readonly credentials?: Readonly<Record<string, string>>;
+  readonly reportProgress?: (update: { readonly progress: number; readonly message?: string }) => void;
+}
 
 export interface ProjectSummaryIndex {
   readonly projectId: string;
@@ -36,7 +120,7 @@ export interface ProjectIndexer {
 
 /**
  * Integration contract implemented by Valdevra Core.
- * Valdevra Web Studio SDK (VWS) intentionally does not duplicate Valdevra Core agent loops.
+ * VWS provides reusable agent runtime primitives without duplicating Valdevra Core's proprietary engine.
  */
 export interface ProjectIntelligenceProvider {
   readonly id: string;
@@ -93,7 +177,7 @@ export interface ContextRetriever {
 
 export interface MemoryEntry {
   readonly key: string;
-  readonly scope: 'session' | 'project' | 'workspace';
+  readonly scope: 'session' | 'project' | 'workspace' | 'user' | 'agent';
   readonly value: unknown;
   readonly updatedAt: string;
 }
@@ -110,6 +194,7 @@ export interface MemoryStore {
  * Not persistent across process restarts.
  */
 export class InMemoryMemoryStore implements MemoryStore {
+  public readonly isDurableAcrossRestarts = false;
   private readonly store = new Map<string, MemoryEntry>();
   private readonly maxEntries: number;
 
@@ -245,10 +330,16 @@ export interface AgentTool<TInput = unknown, TOutput = unknown> {
   readonly description: string;
   readonly requiresApproval: boolean;
   readonly timeoutMs?: number;
-  execute(
-    input: TInput,
-    context: { readonly projectId: string; readonly principal: SecurityPrincipal },
-  ): Promise<TOutput> | TOutput;
+  readonly kind?: AgentToolKind;
+  readonly inputSchema?: Readonly<Record<string, unknown>>;
+  readonly outputSchema?: Readonly<Record<string, unknown>>;
+  readonly requiredPermissions?: readonly { readonly scope: PermissionScope; readonly action: string }[];
+  readonly requiredCredentials?: readonly ToolCredentialReference[];
+  readonly validateInput?: (input: unknown) => TInput;
+  readonly retries?: number;
+  readonly retryDelayMs?: number;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+  execute(input: TInput, context: AgentToolExecutionContext): Promise<TOutput> | TOutput;
 }
 
 export interface AgentDefinition {
@@ -256,14 +347,40 @@ export interface AgentDefinition {
   readonly name: string;
   readonly role: string;
   readonly allowedTools: readonly string[];
+  readonly description?: string;
+  readonly purpose?: string;
+  readonly instructions?: string;
+  readonly type?: AgentType;
+  readonly model?: string;
+  readonly providerId?: string;
+  readonly inputSchema?: Readonly<Record<string, unknown>>;
+  readonly outputSchema?: Readonly<Record<string, unknown>>;
+  readonly capabilities?: readonly string[];
+  readonly memoryScopes?: readonly ('project' | 'user' | 'agent')[];
+  readonly limits?: AgentExecutionLimits;
+  readonly permissions?: readonly string[];
+  readonly subAgents?: readonly string[];
+  readonly metadata?: Readonly<Record<string, unknown>>;
+  readonly handler?: AgentCustomHandler;
 }
+
+export type AgentSessionStatus =
+  | 'active'
+  | 'paused'
+  | 'waiting_approval'
+  | 'completed'
+  | 'failed'
+  | 'cancelled';
 
 export interface AgentSession {
   readonly sessionId: string;
   readonly agentId: string;
   readonly projectId: string;
-  readonly status: 'active' | 'completed' | 'failed';
+  readonly status: AgentSessionStatus;
   readonly startedAt: string;
+  readonly userId?: string;
+  readonly updatedAt?: string;
+  readonly metadata?: Readonly<Record<string, unknown>>;
 }
 
 export interface AgentTeam {
@@ -366,14 +483,19 @@ export type ToolApprovalCallback = (request: {
 export class ToolBroker {
   private readonly tools = new Map<string, AgentTool<unknown, unknown>>();
   private readonly authorization: AuthorizationEngine;
+  private readonly credentials: ToolCredentialProvider | undefined;
   private readonly history: ExecutionHistoryRecord[] = [];
   private readonly maxHistoryEntries: number;
 
   constructor(
     authorization: AuthorizationEngine,
-    options: { readonly maxHistoryEntries?: number } = {},
+    options: {
+      readonly maxHistoryEntries?: number;
+      readonly credentials?: ToolCredentialProvider;
+    } = {},
   ) {
     this.authorization = authorization;
+    this.credentials = options.credentials;
     this.maxHistoryEntries = options.maxHistoryEntries ?? 200;
   }
 
@@ -381,6 +503,18 @@ export class ToolBroker {
     tool: AgentTool<TInput, TOutput>,
   ): void {
     this.tools.set(tool.name, tool as AgentTool<unknown, unknown>);
+  }
+
+  public unregisterTool(name: string): boolean {
+    return this.tools.delete(name);
+  }
+
+  public getTool(name: string): AgentTool<unknown, unknown> | undefined {
+    return this.tools.get(name);
+  }
+
+  public hasTool(name: string): boolean {
+    return this.tools.has(name);
   }
 
   public listTools(): readonly AgentTool<unknown, unknown>[] {
@@ -404,7 +538,14 @@ export class ToolBroker {
     readonly principal: SecurityPrincipal;
     readonly args: TInput;
     readonly approve?: ToolApprovalCallback;
+    readonly sessionId?: string;
+    readonly agentId?: string;
+    readonly token?: CancellationToken;
+    readonly credentials?: ToolCredentialProvider;
+    readonly reportProgress?: AgentToolExecutionContext['reportProgress'];
   }): Promise<TOutput> {
+    input.token?.throwIfCancelled();
+
     try {
       this.authorization.authorizeOrThrow({
         principal: input.principal,
@@ -417,6 +558,7 @@ export class ToolBroker {
       const normalized = normalizeError(error, 'TOOL_AUTHORIZATION_DENIED');
       this.pushHistory({
         id: createId('hist'),
+        ...(input.sessionId ? { sessionId: input.sessionId } : {}),
         projectId: input.projectId,
         actorId: input.principal.id,
         kind: 'tool',
@@ -433,6 +575,7 @@ export class ToolBroker {
     if (!tool) {
       this.pushHistory({
         id: createId('hist'),
+        ...(input.sessionId ? { sessionId: input.sessionId } : {}),
         projectId: input.projectId,
         actorId: input.principal.id,
         kind: 'tool',
@@ -447,12 +590,70 @@ export class ToolBroker {
       });
     }
 
+    if (tool.requiredPermissions) {
+      for (const perm of tool.requiredPermissions) {
+        try {
+          this.authorization.authorizeOrThrow({
+            principal: input.principal,
+            scope: perm.scope,
+            action: perm.action,
+            projectId: input.projectId,
+            resourceId: input.toolName,
+          });
+        } catch (error) {
+          const normalized = normalizeError(error, 'TOOL_PERMISSION_DENIED');
+          this.pushHistory({
+            id: createId('hist'),
+            ...(input.sessionId ? { sessionId: input.sessionId } : {}),
+            projectId: input.projectId,
+            actorId: input.principal.id,
+            kind: 'tool',
+            name: input.toolName,
+            status: 'denied',
+            durationMs: 0,
+            timestamp: createTimestamp(),
+            errorCode: normalized.code,
+          });
+          throw error;
+        }
+      }
+    }
+
+    let validatedArgs: unknown = input.args;
+    if (tool.validateInput) {
+      try {
+        validatedArgs = tool.validateInput(input.args);
+      } catch (error) {
+        const errObj =
+          error instanceof ValidationError
+            ? error
+            : new ValidationError(
+                `Invalid input for tool "${input.toolName}": ${error instanceof Error ? error.message : String(error)}`,
+                { code: 'TOOL_INPUT_INVALID', metadata: { toolName: input.toolName } },
+              );
+        this.pushHistory({
+          id: createId('hist'),
+          ...(input.sessionId ? { sessionId: input.sessionId } : {}),
+          projectId: input.projectId,
+          actorId: input.principal.id,
+          kind: 'tool',
+          name: input.toolName,
+          status: 'failed',
+          durationMs: 0,
+          timestamp: createTimestamp(),
+          errorCode: errObj.code,
+        });
+        throw errObj;
+      }
+    }
+
     const safePrincipal = deepFreeze(deepClone(input.principal));
 
     if (tool.requiresApproval) {
       if (!input.approve) {
         this.pushHistory({
           id: createId('hist'),
+          ...(input.sessionId ? { sessionId: input.sessionId } : {}),
           projectId: input.projectId,
           actorId: input.principal.id,
           kind: 'tool',
@@ -473,11 +674,12 @@ export class ToolBroker {
           toolName: input.toolName,
           projectId: input.projectId,
           principal: safePrincipal,
-          input: input.args,
+          input: validatedArgs,
         });
       } catch {
         this.pushHistory({
           id: createId('hist'),
+          ...(input.sessionId ? { sessionId: input.sessionId } : {}),
           projectId: input.projectId,
           actorId: input.principal.id,
           kind: 'tool',
@@ -495,6 +697,7 @@ export class ToolBroker {
       if (!approved) {
         this.pushHistory({
           id: createId('hist'),
+          ...(input.sessionId ? { sessionId: input.sessionId } : {}),
           projectId: input.projectId,
           actorId: input.principal.id,
           kind: 'tool',
@@ -511,19 +714,77 @@ export class ToolBroker {
       }
     }
 
+    let resolvedCredentials: Record<string, string> | undefined;
+    if (tool.requiredCredentials && tool.requiredCredentials.length > 0) {
+      const provider = input.credentials ?? this.credentials;
+      resolvedCredentials = {};
+      for (const ref of tool.requiredCredentials) {
+        const value = provider
+          ? await provider.resolve({
+              name: ref.name,
+              scope: ref.scope,
+              projectId: input.projectId,
+              principal: safePrincipal,
+            })
+          : undefined;
+        if (value === undefined && ref.required !== false) {
+          this.pushHistory({
+            id: createId('hist'),
+            ...(input.sessionId ? { sessionId: input.sessionId } : {}),
+            projectId: input.projectId,
+            actorId: input.principal.id,
+            kind: 'tool',
+            name: input.toolName,
+            status: 'denied',
+            durationMs: 0,
+            timestamp: createTimestamp(),
+            errorCode: 'TOOL_CREDENTIAL_MISSING',
+          });
+          throw new AuthorizationError(
+            `Tool "${input.toolName}" requires credential "${ref.name}" (scope "${ref.scope}").`,
+            { projectId: input.projectId, toolName: input.toolName, credentialName: ref.name },
+          );
+        }
+        if (value !== undefined) {
+          resolvedCredentials[ref.name] = value;
+        }
+      }
+    }
+
+    const execContext: AgentToolExecutionContext = Object.freeze({
+      projectId: input.projectId,
+      principal: safePrincipal,
+      ...(input.sessionId ? { sessionId: input.sessionId } : {}),
+      ...(input.agentId ? { agentId: input.agentId } : {}),
+      ...(input.token ? { token: input.token } : {}),
+      ...(resolvedCredentials ? { credentials: Object.freeze(resolvedCredentials) } : {}),
+      ...(input.reportProgress ? { reportProgress: input.reportProgress } : {}),
+    });
+
+    const runOnce = async (): Promise<TOutput> => {
+      input.token?.throwIfCancelled();
+      const execution = Promise.resolve(tool.execute(validatedArgs, execContext));
+      const result =
+        tool.timeoutMs !== undefined
+          ? await withTimeout(execution, tool.timeoutMs, `AgentTool "${input.toolName}"`)
+          : await execution;
+      return result as TOutput;
+    };
+
+    const maxAttempts = Math.max(1, 1 + Math.floor(tool.retries ?? 0));
     const measured = await measureExecution(async () => {
       try {
-        const execution = Promise.resolve(
-          tool.execute(
-            input.args,
-            Object.freeze({ projectId: input.projectId, principal: safePrincipal }),
-          ),
-        );
         const result =
-          tool.timeoutMs !== undefined
-            ? await withTimeout(execution, tool.timeoutMs, `AgentTool "${input.toolName}"`)
-            : await execution;
-        return { ok: true as const, result: result as TOutput };
+          maxAttempts > 1
+            ? await retryWithBackoff(() => runOnce(), {
+                maxAttempts,
+                initialDelayMs: tool.retryDelayMs ?? 25,
+                shouldRetry: (error) =>
+                  !(error instanceof AuthorizationError) && !(error instanceof ValidationError),
+                ...(input.token ? { token: input.token } : {}),
+              })
+            : await runOnce();
+        return { ok: true as const, result };
       } catch (error) {
         return { ok: false as const, error };
       }
@@ -533,6 +794,7 @@ export class ToolBroker {
       const normalized = normalizeError(measured.result.error, 'AGENT_TOOL_FAILED');
       this.pushHistory({
         id: createId('hist'),
+        ...(input.sessionId ? { sessionId: input.sessionId } : {}),
         projectId: input.projectId,
         actorId: input.principal.id,
         kind: 'tool',
@@ -547,6 +809,7 @@ export class ToolBroker {
 
     this.pushHistory({
       id: createId('hist'),
+      ...(input.sessionId ? { sessionId: input.sessionId } : {}),
       projectId: input.projectId,
       actorId: input.principal.id,
       kind: 'tool',

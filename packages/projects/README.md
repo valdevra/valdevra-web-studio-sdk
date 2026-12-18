@@ -14,6 +14,11 @@ Manages the central `ProjectRecord` entity (`create`, `initialize`, `validate`, 
 
 ## Example
 ```ts
+import { createStudioWorkspace } from '@valdevra/valdevra-web-studio-sdk';
+
+const ws = createStudioWorkspace({ name: 'Demo Studio' });
+await ws.start();
 const proj = await ws.projects.create({ name: 'Demo', framework: 'react-vite' });
 await ws.capabilities.enableForProject(ws.projects, proj.id, ['security:rbac']);
+await ws.dispose();
 ```

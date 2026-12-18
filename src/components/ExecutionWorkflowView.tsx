@@ -328,6 +328,7 @@ export function ExecutionWorkflowView() {
 
   return (
     <div className="space-y-8">
+      <h1 className="sr-only">Execution, AI &amp; Workflows</h1>
       {/* Browser Capability & Execution Locality Strip */}
       <section
         aria-labelledby="browser-caps-heading"

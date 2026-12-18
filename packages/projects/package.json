@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Project Engine & Manager, Capabilities, Modules, sandboxed Plugins, and declarative Extensions.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/projects#readme",
   "repository": {
     "type": "git",

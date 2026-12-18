@@ -93,6 +93,8 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       'build:read',
       'runtime:read',
       'deployment:read',
+      'agent:read',
+      'artifact:read',
     ],
   },
   {
@@ -115,6 +117,12 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       'database:write',
       'runtime:execute',
       'deployment:preview',
+      'agent:execute',
+      'memory:read',
+      'memory:write',
+      'artifact:write',
+      'workflow:execute',
+      'generator:execute',
     ],
   },
   {
@@ -140,7 +148,14 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
   {
     name: 'agent',
     inherits: ['viewer'],
-    permissions: ['file:write', 'tool:execute', 'runtime:execute'],
+    permissions: [
+      'file:write',
+      'tool:execute',
+      'runtime:execute',
+      'memory:read',
+      'memory:write',
+      'artifact:write',
+    ],
   },
 ];
 

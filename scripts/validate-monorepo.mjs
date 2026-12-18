@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { builtinModules } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -34,6 +35,9 @@ if (!rootManifest.repository?.url?.startsWith('git+https://')) {
     `Root package.json repository.url must use canonical "git+https://..." format (found "${rootManifest.repository?.url}").`,
   );
 }
+if (!rootManifest.author || typeof rootManifest.author !== 'string') {
+  throw new Error('Root package.json must declare a non-empty "author" string.');
+}
 
 const EXPECTED_IDENTITY = {
   fullName: 'Valdevra Web Studio SDK',
@@ -65,6 +69,9 @@ for (const [pkgName, { folder, manifest }] of manifests) {
   }
   if (manifest.license !== rootManifest.license) {
     throw new Error(`${pkgName} license (${manifest.license}) must match root license (${rootManifest.license}).`);
+  }
+  if (manifest.author !== rootManifest.author) {
+    throw new Error(`${pkgName} author (${manifest.author}) must match root author (${rootManifest.author}).`);
   }
   if (!manifest.homepage || typeof manifest.homepage !== 'string') {
     throw new Error(`${pkgName} must declare "homepage".`);
@@ -217,30 +224,34 @@ for (const [pkgName, { folder, manifest }] of manifests) {
   }
 }
 
+// Verify root tsconfig.packages.json references every workspace package folder
+const rootTsPackagesPath = path.resolve(process.cwd(), 'tsconfig.packages.json');
+const rootTsPackages = JSON.parse(fs.readFileSync(rootTsPackagesPath, 'utf8'));
+const rootRefDirs = new Set(
+  (rootTsPackages.references ?? []).map((ref) => path.resolve(process.cwd(), ref.path)),
+);
+for (const folder of pkgFolders) {
+  const expectedDir = path.join(packagesDir, folder);
+  if (!rootRefDirs.has(expectedDir)) {
+    throw new Error(`tsconfig.packages.json is missing project reference to packages/${folder}.`);
+  }
+}
+
 // Enforce web-only SDK guarantee: no compiled JS module may import node:* or bare Node builtins
 // except the explicitly isolated Node adapter packages/infrastructure/dist/node.js.
 const allowedNodeFiles = new Set([
   path.resolve(packagesDir, 'infrastructure', 'dist', 'node.js'),
 ]);
 const nodeBuiltinModules = [
-  'assert',
-  'buffer',
-  'child_process',
-  'crypto',
-  'events',
-  'fs',
-  'http',
-  'https',
-  'net',
-  'os',
-  'path',
-  'process',
-  'stream',
-  'tls',
-  'url',
-  'util',
-  'worker_threads',
-].join('|');
+  ...new Set(
+    builtinModules
+      .map((name) => name.replace(/^node:/, ''))
+      .filter((name) => !name.startsWith('_')),
+  ),
+]
+  .sort()
+  .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
 const nodeImportPattern = new RegExp(
   `(?:from\\s+|import\\s*\\(\\s*|require\\s*\\(\\s*|import\\s+)['"](?:node:|(?:${nodeBuiltinModules})(?:\\/[\\w-]+)?['"])`,
 );
@@ -290,7 +301,9 @@ function walkBySuffix(dir, suffix, out = []) {
 }
 
 const stmtSpecRe = /^\s*(?:import|export)\s+(?:[^;'"]*\bfrom\s+)?['"]([^'"]+)['"]/gm;
+const inlineSpecRe = /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
 const rawDtsTsRe = /^\s*(?:import|export)\s+(?:[^;'"]*\bfrom\s+)?['"](\.\.?\/[^'"]+?)(?<!\.d)\.(?:m|c)?ts['"]/gm;
+const rawInlineTsRe = /\bimport\(\s*['"](\.\.?\/[^'"]+?)(?<!\.d)\.(?:m|c)?ts['"]\s*\)/g;
 
 for (const [pkgName, { folder, manifest }] of manifests) {
   const declared = new Set(Object.keys(manifest.dependencies ?? {}));
@@ -300,14 +313,19 @@ for (const [pkgName, { folder, manifest }] of manifests) {
       const content = fs.readFileSync(file, 'utf8');
       const rel = path.relative(process.cwd(), file);
       if (suffix === '.d.ts') {
-        const rawMatch = rawDtsTsRe.exec(content);
-        rawDtsTsRe.lastIndex = 0;
-        if (rawMatch) {
-          throw new Error(`${rel} contains unnormalized relative TypeScript import specifier "${rawMatch[1]}.ts".`);
+        for (const tsRe of [rawDtsTsRe, rawInlineTsRe]) {
+          const rawMatch = tsRe.exec(content);
+          tsRe.lastIndex = 0;
+          if (rawMatch) {
+            throw new Error(`${rel} contains unnormalized relative TypeScript import specifier "${rawMatch[1]}.ts".`);
+          }
         }
       }
-      for (const match of content.matchAll(stmtSpecRe)) {
-        const spec = match[1];
+      const specs = [
+        ...[...content.matchAll(stmtSpecRe)].map((m) => m[1]),
+        ...[...content.matchAll(inlineSpecRe)].map((m) => m[1]),
+      ];
+      for (const spec of specs) {
         if (!spec || !spec.startsWith('@valdevra/')) continue;
         const parts = spec.split('/');
         const depPkg = `${parts[0]}/${parts[1]}`;
@@ -359,6 +377,20 @@ if (fs.existsSync(releaseWorkflowPath)) {
   }
 }
 
+// Verify examples import published package specifiers rather than relative ../packages/ paths
+const examplesDir = path.resolve(process.cwd(), 'examples');
+if (fs.existsSync(examplesDir)) {
+  for (const entry of fs.readdirSync(examplesDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.ts')) continue;
+    const content = fs.readFileSync(path.join(examplesDir, entry.name), 'utf8');
+    if (/(?:from|import)\s+['"]\.\.\/packages\//.test(content)) {
+      throw new Error(
+        `examples/${entry.name} imports from a relative ../packages/ path instead of @valdevra/valdevra-web-studio-sdk.`,
+      );
+    }
+  }
+}
+
 console.log(
-  `Validated ${manifests.size} VWS SDK packages (v${rootManifest.version}), ${exportEntryCount} ESM/type exports, LICENSE & publish metadata, declared workspace deps, normalized .d.ts specifiers, ${scannedJsCount} browser-safe JS modules (0 unintended Node builtin imports), release publish order, 16 tsconfig reference sets, and 0 circular dependencies.`,
+  `Validated ${manifests.size} VWS SDK packages (v${rootManifest.version}), ${exportEntryCount} ESM/type exports, LICENSE & publish metadata, declared workspace deps, normalized .d.ts specifiers, ${scannedJsCount} browser-safe JS modules (0 unintended Node builtin imports), release publish order, example imports, 16 tsconfig reference sets, and 0 circular dependencies.`,
 );

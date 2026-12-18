@@ -71,6 +71,10 @@ export function OverviewView() {
     return true;
   });
 
+  const readyPkgCount = SDK_PACKAGES.filter((p) => p.status === 'implemented').length;
+  const partialPkgCount = SDK_PACKAGES.length - readyPkgCount;
+  const maxPhase = ROADMAP_PHASES.reduce((max, item) => Math.max(max, item.phase), 0);
+
   return (
     <div className="space-y-8">
       {/* Full SDK Architecture Summary Strip */}
@@ -142,11 +146,15 @@ export function OverviewView() {
             <div className="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
               {SDK_PACKAGES.length}
             </div>
-            <div className="mt-1 text-xs text-emerald-700">15 Ready · 1 Partial (Valdevra.js blocked)</div>
+            <div className="mt-1 text-xs text-emerald-700">
+              {readyPkgCount} Ready · {partialPkgCount} Partial (Valdevra.js blocked)
+            </div>
           </div>
           <div className="bg-white border border-slate-200 rounded-lg p-5">
             <div className="text-xs text-slate-500">Phases Implemented</div>
-            <div className="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">0–7</div>
+            <div className="mt-2 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
+              0–{maxPhase}
+            </div>
             <div className="mt-1 text-xs text-slate-500">Strict DAG with tsc -b build</div>
           </div>
           <div className="bg-white border border-slate-200 rounded-lg p-5">
@@ -273,10 +281,10 @@ export function OverviewView() {
         <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 id="roadmap-heading" className="text-base font-semibold text-slate-900">
-              Incremental Implementation Roadmap (Phases 0–7)
+              Incremental Implementation Roadmap (Phases 0–{maxPhase})
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Explicit milestone tracking distinguishing implemented work from planned and blocked domains.
+              Explicit milestone tracking distinguishing implemented work from provider-default, planned, and blocked domains.
             </p>
           </div>
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg" role="group" aria-label="Filter phases">
@@ -284,7 +292,7 @@ export function OverviewView() {
               [
                 ['all', 'All Phases'],
                 ['phase1', 'Phase 0–1'],
-                ['upcoming', 'Phase 2–7'],
+                ['upcoming', `Phase 2–${maxPhase}`],
               ] as const
             ).map(([key, label]) => (
               <button

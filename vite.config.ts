@@ -56,6 +56,10 @@ export default defineConfig(() => {
           replacement: path.resolve(__dirname, 'packages/configuration/src/$1.ts'),
         },
         {
+          find: /^@valdevra\/ai\/(.+)$/,
+          replacement: path.resolve(__dirname, 'packages/ai/src/$1.ts'),
+        },
+        {
           find: '@valdevra/frameworks/languages',
           replacement: path.resolve(__dirname, 'packages/frameworks/src/universal.ts'),
         },

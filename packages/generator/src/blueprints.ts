@@ -1,7 +1,7 @@
 import { DependencyError, OperationalError } from '@valdevra/core';
 import type { CapabilityRegistry, ProjectManager } from '@valdevra/projects';
 import type { SecurityPrincipal } from '@valdevra/security';
-import type { CancellationToken } from '@valdevra/utilities';
+import { isForbiddenKey, type CancellationToken } from '@valdevra/utilities';
 import {
   GeneratorEngine,
   type ConflictStrategy,
@@ -57,6 +57,18 @@ export interface BlueprintApplyReport {
   readonly templateReports: readonly GenerationReport[];
 }
 
+function copySafeStringEntries(
+  target: Record<string, string>,
+  source: Readonly<Record<string, string>> | undefined,
+): void {
+  if (!source) return;
+  for (const [key, value] of Object.entries(source)) {
+    if (!isForbiddenKey(key)) {
+      target[key] = value;
+    }
+  }
+}
+
 export class BlueprintEngine {
   private readonly blueprints = new Map<string, BlueprintDefinition>();
 
@@ -97,8 +109,12 @@ export class BlueprintEngine {
     visited.add(id);
     const parent = this.compose(bp.extends, visited);
     const mergedModules = [...new Set([...(parent.modules ?? []), ...(bp.modules ?? [])])];
-    const mergedDeps = { ...(parent.dependencies ?? {}), ...(bp.dependencies ?? {}) };
-    const mergedDevDeps = { ...(parent.devDependencies ?? {}), ...(bp.devDependencies ?? {}) };
+    const mergedDeps: Record<string, string> = {};
+    copySafeStringEntries(mergedDeps, parent.dependencies);
+    copySafeStringEntries(mergedDeps, bp.dependencies);
+    const mergedDevDeps: Record<string, string> = {};
+    copySafeStringEntries(mergedDevDeps, parent.devDependencies);
+    copySafeStringEntries(mergedDevDeps, bp.devDependencies);
     const mergedReqs = {
       ...(parent.frameworkRequirements ?? {}),
       ...(bp.frameworkRequirements ?? {}),
@@ -203,8 +219,10 @@ export class BlueprintEngine {
     };
 
     const templateReports: GenerationReport[] = [];
-    const dependencies: Record<string, string> = { ...(composed.dependencies ?? {}) };
-    const devDependencies: Record<string, string> = { ...(composed.devDependencies ?? {}) };
+    const dependencies: Record<string, string> = {};
+    copySafeStringEntries(dependencies, composed.dependencies);
+    const devDependencies: Record<string, string> = {};
+    copySafeStringEntries(devDependencies, composed.devDependencies);
     const postActions: TemplatePostAction[] = [];
 
     for (const tpl of composed.templates) {
@@ -217,8 +235,8 @@ export class BlueprintEngine {
         ...(options.token ? { token: options.token } : {}),
       });
       templateReports.push(report);
-      Object.assign(dependencies, report.dependencies);
-      Object.assign(devDependencies, report.devDependencies);
+      copySafeStringEntries(dependencies, report.dependencies);
+      copySafeStringEntries(devDependencies, report.devDependencies);
       postActions.push(...report.postActions);
     }
 

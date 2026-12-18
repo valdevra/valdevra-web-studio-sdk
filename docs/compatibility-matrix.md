@@ -17,6 +17,8 @@
 | Auth & API | `SessionManager` / `ApiRouter` | Single-process in-memory sessions using 256-bit cryptographically random tokens, bounded revoked-token retention, constant-time `timingSafeEqual`, and optional Web Crypto PBKDF2-SHA256 password hashing (`defaultHashSecret` remains a non-cryptographic FNV-1a helper for local tests). Cross-process durability requires an external IdP/session/rate store. |
 | Sandbox | `SandboxManager` | Enforces project-scoped frozen RBAC principals, timeouts, and finite output size ceilings (`osLevelIsolation: false`; OS/VM isolation requires external container driver). |
 | Workflows | `WorkflowEngine` + `InMemoryCheckpointStore` / `DatabaseCheckpointStore` | Step retries, timeouts, cancellation, workflow-scoped and in-flight deduplicated idempotency keys, verified `resume(runId)`, and bounded caches. `isDurableAcrossRestarts` reflects whether the backing adapter is durable (`kind !== 'in-memory'`). |
+| Agents | `AgentSessionManager`, `InMemoryScopedMemoryStore`, `InMemoryAgentArtifactStore`, `ApprovalManager`, `InMemoryToolCredentialProvider`, `InMemoryKnowledgeRetriever` | Single-process in-memory defaults (`isDurableAcrossRestarts: false`) with project/user/agent isolation, redacted events/previews, and `ContractTestAiProvider` (`isTestStub: true`). Remote A2A (`RemoteAgentProvider`), browser automation (`BrowserInteractionProvider`), code execution (`CodeExecutionContract`), and deployment (`AgentDeploymentProvider`) are explicit provider contracts only. |
+| Autonomous Generator | `AutonomousAppGenerator` | In-memory run and checkpoint store (`isDurableAcrossRestarts: false`). Uses deterministic defaults where live LLM/host providers are omitted; package installation, native test execution, and live deployments require external host providers and are disclosed in `DeliveryReport`. |
 
 ## Universal Language Support (`@valdevra/frameworks` / `@valdevra/valdevra-web-studio-sdk/languages`)
 
@@ -46,7 +48,7 @@ All built-in language adapters run safely inside web browsers for detection, sou
 
 | Value | Verified Mechanisms |
 | :--- | :--- |
-| **Lightweight** | Zero third-party runtime dependencies inside the 16 SDK packages; `"sideEffects": false`; 19 tree-shakeable export entries on `@valdevra/valdevra-web-studio-sdk`. |
+| **Lightweight** | Zero third-party runtime dependencies inside the 16 SDK packages; `"sideEffects": false`; 23 tree-shakeable export entries on `@valdevra/valdevra-web-studio-sdk`. |
 | **Independent** | No UI framework lock-in inside SDK packages; pluggable providers for storage, databases, auth, AI, runtimes, sandboxes, deployments, languages, and toolchains. |
 | **Compatible** | ESM-first with strict `.d.ts` declarations, SemVer-checked npm compatibility inspector, explicit `LanguageCapabilities` flags, and graceful `detectBrowserCapabilities()`. |
 | **Professional** | Strict TypeScript (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`), clean 16-package DAG, ADRs, migration guide, and honest blocker disclosures. |

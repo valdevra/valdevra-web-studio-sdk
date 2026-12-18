@@ -14,6 +14,8 @@ Supplies isomorphic `StorageAdapter` (`InMemoryStorageAdapter`) and Node-only `N
 
 ## Example
 ```ts
+import { InMemoryStorageAdapter, ProjectFilesystem } from '@valdevra/infrastructure';
+
 const fs = new ProjectFilesystem({ projectId: 'p1', storage: new InMemoryStorageAdapter() });
 await fs.writeText('src/hello.ts', 'export const hi = true;');
 await fs.copyFile('src/hello.ts', 'src/hello.bak.ts');

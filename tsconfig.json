@@ -40,6 +40,7 @@
       "@valdevra/generator": ["./packages/generator/src/index.ts"],
       "@valdevra/execution": ["./packages/execution/src/index.ts"],
       "@valdevra/ai": ["./packages/ai/src/index.ts"],
+      "@valdevra/ai/*": ["./packages/ai/src/*.ts"],
       "@valdevra/workflows": ["./packages/workflows/src/index.ts"],
       "@valdevra/valdevra-web-studio-sdk": ["./packages/sdk/src/index.ts"],
       "@valdevra/valdevra-web-studio-sdk/*": ["./packages/sdk/src/subpaths/*.ts"]

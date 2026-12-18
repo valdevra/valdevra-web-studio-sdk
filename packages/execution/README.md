@@ -15,6 +15,18 @@ Provides registered `RuntimeManager` command execution, `SandboxManager` resourc
 
 ## Example
 ```ts
+import { createStudioWorkspace } from '@valdevra/valdevra-web-studio-sdk';
+
+const ws = createStudioWorkspace({ name: 'Demo Studio' });
+await ws.start();
+const { project } = await ws.createProject({ name: 'Demo API', blueprintId: 'api-service' });
+ws.deployments.registerTarget({
+  id: 'prod',
+  name: 'Production',
+  environment: 'production',
+  provider: 'managed-cloud',
+});
+
 const build = await ws.build.buildProject(ws.projects, project.id, { useCache: true });
 const deploy = await ws.deployments.deploy({
   projectId: project.id,
@@ -23,4 +35,5 @@ const deploy = await ws.deployments.deploy({
   principal: ws.systemPrincipal,
 });
 await ws.deployments.rollback({ deploymentId: deploy.id, principal: ws.systemPrincipal });
+await ws.dispose();
 ```

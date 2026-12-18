@@ -160,12 +160,12 @@ export const SDK_PACKAGES: readonly PackageDescriptor[] = [
   {
     name: '@valdevra/ai',
     version: VWS_IDENTITY.version,
-    domain: 'AI & Valdevra Core Contracts',
+    domain: 'AI & Autonomous Agents',
     phase: 6,
     status: 'implemented',
-    purpose: 'Provider-independent AiRegistry with streaming & tool-calling contracts, ContractTestAiProvider, Valdevra Core intelligence/context/memory/history/agent contracts, and approval-gated ToolBroker with invocation history.',
+    purpose: 'Provider-independent AiRegistry, ModelRouter, ContractTestAiProvider (local stub), Valdevra Core contracts, AgentRegistry (13 types, 9 lifecycle states), AgentSessionManager (5-scope working state), separate ScopedMemoryStore & versioned AgentArtifactStore (in-memory defaults), ContextManager & ContextCache, ToolBroker/ToolsetRegistry/ApprovalManager, PlanningEngine, AgentRuntime (5 multi-agent orchestrators), KnowledgeRetriever, Recorder/Replayer, Evaluator, Telemetry, and explicit contracts for remote A2A, browser, code-exec, and deployment providers.',
     dependencies: ['@valdevra/types', '@valdevra/utilities', '@valdevra/core', '@valdevra/security', '@valdevra/projects'],
-    exports: ['.'],
+    exports: ['.', './agents', './sessions', './memory-artifacts', './context', './tools-extended', './planning', './runtime', './evaluation', './operations'],
   },
   {
     name: '@valdevra/workflows',
@@ -183,7 +183,7 @@ export const SDK_PACKAGES: readonly PackageDescriptor[] = [
     domain: 'Unified Public SDK',
     phase: 7,
     status: 'implemented',
-    purpose: 'Unified VWS SDK facade (VWS_IDENTITY, createStudioWorkspace() / createVwsWorkspace()) and 19 export entries (root "." plus 18 tree-shakeable subpaths including ./languages) covering the entire 16-package Valdevra Web Studio SDK.',
+    purpose: 'Unified VWS SDK facade (VWS_IDENTITY, createStudioWorkspace() / createVwsWorkspace(), AutonomousAppGenerator) and 23 export entries (root "." plus 22 tree-shakeable subpaths including ./languages, ./agents, ./orchestration, ./evaluation, and ./autonomous-generator) covering the entire 16-package Valdevra Web Studio SDK.',
     dependencies: [
       '@valdevra/types',
       '@valdevra/utilities',
@@ -220,6 +220,10 @@ export const SDK_PACKAGES: readonly PackageDescriptor[] = [
       './execution',
       './api',
       './ai',
+      './agents',
+      './orchestration',
+      './evaluation',
+      './autonomous-generator',
       './workflows',
     ],
   },
@@ -281,9 +285,44 @@ export const ROADMAP_PHASES: readonly PhaseRoadmapItem[] = [
   {
     phase: 7,
     title: 'Public SDK, Tests & Benchmarks',
-    scope: '@valdevra/valdevra-web-studio-sdk facade, VWS_IDENTITY metadata, 19 export entries ("." + 18 subpaths), web-only Node builtin guard, compatibility matrix, migration guide, CI & release workflows, runnable examples, security/stability & E2E tests',
+    scope: '@valdevra/valdevra-web-studio-sdk facade, VWS_IDENTITY metadata, web-only Node builtin guard, compatibility matrix, migration guide, CI & release workflows, runnable examples, security/stability & E2E tests',
     status: 'implemented',
-    deliverables: '16 buildable ESM packages (v0.5.0), automated unit/regression/E2E test suites, 3 examples & benchmark suite',
+    deliverables: '16 buildable ESM packages (v0.5.0), automated unit/regression/E2E test suites, 4 examples & benchmark suite',
+  },
+  {
+    phase: 8,
+    title: 'Agent Core, State & Memory',
+    scope: 'ModelRouter, AgentRegistry, AgentSessionManager (5-scope state + snapshots), ScopedMemoryStore, versioned AgentArtifactStore, ContextManager, extended ToolBroker/ToolsetRegistry/ApprovalManager',
+    status: 'partially_implemented',
+    deliverables: 'Zero-dependency runtime & stores in @valdevra/ai; default stores are in-memory and default AI provider is ContractTestAiProvider',
+  },
+  {
+    phase: 9,
+    title: 'Planning & Multi-Agent Orchestration',
+    scope: 'PlanningEngine DAG & ReAct trace, AgentRuntime tool loops, plugins/callbacks, request/response processors, streaming, delegation, transfer, sequential/parallel/loop/dynamic/custom orchestration',
+    status: 'implemented',
+    deliverables: 'Deterministic orchestration with parallel conflict detection, anti-cycle routing, and pause/resume approval continuations',
+  },
+  {
+    phase: 10,
+    title: 'Knowledge, Replay, Evaluation & Interop',
+    scope: 'InMemoryKnowledgeRetriever, AgentRecorder/AgentReplayer, AgentEvaluator, AgentTelemetryCollector, plus RemoteAgentProvider, BrowserInteractionProvider, CodeExecutionContract, and AgentDeploymentProvider',
+    status: 'partially_implemented',
+    deliverables: 'Local retrieval, redacted replay, scoring & telemetry implemented; remote A2A, browser, OS code-exec & deployment stay provider contracts',
+  },
+  {
+    phase: 11,
+    title: 'Autonomous Application Generator',
+    scope: '30-stage AutonomousAppGenerator with 5 modes, 6 mandatory quality gates, checkpoints, change-impact indexing, approval gates, continueProject(), and honest DeliveryReport',
+    status: 'partially_implemented',
+    deliverables: 'Integrated with ProjectManager, BlueprintEngine, TechnologyDetector & BuildEngine; native installs, tests & deploys require host providers',
+  },
+  {
+    phase: 12,
+    title: 'Unified Facade & Workbench Expansion',
+    scope: '23 facade export entries ("." + 22 subpaths), expanded ConfigCategory (13), PermissionScope (17), STANDARD_HOOK_POINTS (14 groups), Agents & Generator workbench tab, docs & examples',
+    status: 'implemented',
+    deliverables: './agents, ./orchestration, ./evaluation, ./autonomous-generator subpaths, example 04, and interactive browser workbench tab',
   },
 ];
 
@@ -314,11 +353,11 @@ export const ADR_RECORDS: readonly AdrEntry[] = [
   },
   {
     id: 'ADR-004',
-    title: 'Valdevra Core Contracts Without Orchestration Duplication',
+    title: 'Provider-Agnostic Valdevra Core Contracts',
     status: 'Accepted',
-    context: 'Valdevra Web Studio SDK (VWS) integrates with Valdevra Core rather than replacing its agent runtime.',
-    decision: 'Expose ProjectIntelligenceProvider, ContextRetriever, MemoryStore, AgentDefinition, and ToolBroker interfaces in @valdevra/ai.',
-    consequences: 'Clean separation between platform SDK foundations and Valdevra Core intelligence agents.',
+    context: 'Valdevra Web Studio SDK (VWS) must remain decoupled from external LLM SDKs and remote Valdevra Core services while still letting hosts plug in real providers.',
+    decision: 'Keep ProjectIntelligenceProvider, ContextRetriever, MemoryStore, AgentDefinition, and ToolBroker interfaces in @valdevra/ai with zero third-party SDK dependencies.',
+    consequences: 'Hosts can swap in external Valdevra Core or live model adapters without changing agent definitions or application code.',
   },
   {
     id: 'ADR-005',
@@ -327,6 +366,14 @@ export const ADR_RECORDS: readonly AdrEntry[] = [
     context: 'Valdevra Web Studio runs directly in modern web browsers, while users author projects targeting TypeScript, Python, Go, Rust, Java, C#, PHP, Ruby, and SQL.',
     decision: 'Keep all 16 SDK packages free of Node builtin imports (except the explicitly isolated @valdevra/infrastructure/node adapter, verified in CI) and model multi-language inspection via @valdevra/frameworks/languages, delegating native builds and installs to ExternalExecutionProvider.',
     consequences: 'The SDK stays portable across browser runtimes with honest capability disclosures and zero false claims of in-browser native compilation.',
+  },
+  {
+    id: 'ADR-006',
+    title: 'Native Zero-Dependency Agent Runtime & Autonomous Generator in Existing DAG',
+    status: 'Accepted',
+    context: 'Adding autonomous agent engineering and 30-stage application generation could bloat the package count or break lockstep publishing.',
+    decision: 'Place the native agent runtime, sessions, memory, planning, evaluation, and interop contracts inside @valdevra/ai (10 exports) and the 30-stage AutonomousAppGenerator inside @valdevra/valdevra-web-studio-sdk (23 exports), reusing ProjectManager, BlueprintEngine, TechnologyDetector, and BuildEngine.',
+    consequences: 'Preserves the exact 16-package acyclic DAG, tree-shakeable subpaths, and honest boundaries between local SDK execution and external host providers.',
   },
 ];
 
@@ -359,11 +406,18 @@ export const RISK_REGISTER: readonly RiskEntry[] = [
     mitigation: 'resolveSafeRelativePath containment in ProjectFilesystem/NodeStorageAdapter and deployment:deploy RBAC gate.',
     owner: 'Infrastructure & Execution',
   },
+  {
+    id: 'RSK-05',
+    risk: 'Non-durable in-memory agent stores and stubbed default AI provider',
+    severity: 'Medium',
+    mitigation: 'Explicit isDurableAcrossRestarts=false flags, isTestStub=true on ContractTestAiProvider, and DeliveryReport honesty disclosures separating defaults from provider-backed steps.',
+    owner: 'AI & Agent Runtime',
+  },
 ];
 
 export const STATUS_LABEL: Readonly<Record<ImplementationStatus, string>> = {
   implemented: 'Implemented',
-  partially_implemented: 'Partial (Blocked Item)',
+  partially_implemented: 'Partial / Defaults',
   experimental: 'Experimental',
   planned: 'Planned',
   blocked: 'Blocked',

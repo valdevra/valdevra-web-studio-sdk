@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "description": "Provider-independent identity, credential, token, and session management mapping authenticated subjects to SecurityPrincipal.",
   "license": "MIT",
+  "author": "Valdevra",
   "homepage": "https://github.com/valdevra/valdevra-web-studio-sdk/tree/main/packages/authentication#readme",
   "repository": {
     "type": "git",

@@ -425,9 +425,9 @@ export function SecurityProjectsView() {
       {/* RBAC & Authorization Engine */}
       <section aria-labelledby="rbac-heading" className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
         <div>
-          <h2 id="rbac-heading" className="text-lg font-semibold text-slate-900">
+          <h1 id="rbac-heading" className="text-lg font-semibold text-slate-900">
             Security RBAC &amp; Policy Evaluator (<span className="font-mono">@valdevra/security</span>)
-          </h2>
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
             Test role inheritance, project boundary enforcement, and automatic audit logging across SDK scopes.
           </p>
@@ -537,9 +537,9 @@ export function SecurityProjectsView() {
       {/* Authentication Sessions & ApiRouter Guard */}
       <section aria-labelledby="auth-api-heading" className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
         <div>
-          <h3 id="auth-api-heading" className="text-base font-semibold text-slate-900">
+          <h2 id="auth-api-heading" className="text-base font-semibold text-slate-900">
             Session Authentication &amp; API Route Guards (<span className="font-mono">@valdevra/authentication</span> + <span className="font-mono">@valdevra/api</span>)
-          </h3>
+          </h2>
           <p className="mt-1 text-xs text-slate-600">
             Local in-browser <code className="font-mono">InMemoryCredentialAuthProvider</code> sandbox using ephemeral per-session passphrases (nothing is persisted or sent over the network). Issue a 256-bit random Bearer token, test route dispatch against <code className="font-mono">AuthorizationEngine</code> guards, or revoke a session to confirm <code className="font-mono">401 SESSION_REVOKED</code>.
           </p>
@@ -618,9 +618,9 @@ export function SecurityProjectsView() {
       <section aria-labelledby="projects-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 bg-white border border-slate-200 rounded-lg p-6 space-y-5">
           <div>
-            <h3 id="projects-heading" className="text-base font-semibold text-slate-900">
+            <h2 id="projects-heading" className="text-base font-semibold text-slate-900">
               Project, Blueprint &amp; Sandboxed Plugin Runner
-            </h3>
+            </h2>
             <p className="mt-1 text-xs text-slate-600">
               Creates a project via <code className="font-mono">@valdevra/projects</code>, applies composable templates via <code className="font-mono">@valdevra/generator</code>, and runs an isolated plugin.
             </p>
@@ -711,9 +711,9 @@ export function SecurityProjectsView() {
 
         {/* Generated Filesystem Inspector */}
         <div className="lg:col-span-6 bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-slate-900">
             Isolated ProjectFilesystem Output ({Object.keys(selectedFiles).length} files)
-          </h3>
+          </h2>
           {Object.keys(selectedFiles).length === 0 ? (
             <div className="p-8 text-center text-sm text-slate-500 border border-dashed border-slate-200 rounded-lg">
               Create a project on the left to inspect its traversal-safe virtual workspace files.
@@ -739,9 +739,9 @@ export function SecurityProjectsView() {
       <section aria-labelledby="tech-detector-heading" className="bg-white border border-slate-200 rounded-lg p-6 space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <div>
-            <h3 id="tech-detector-heading" className="text-base font-semibold text-slate-900">
+            <h2 id="tech-detector-heading" className="text-base font-semibold text-slate-900">
               Universal Technology Detector &amp; Language Registry (<span className="font-mono">@valdevra/frameworks/languages</span>)
-            </h3>
+            </h2>
             <p className="mt-1 text-xs text-slate-600">
               Inspect multi-language projects directly in the browser. Adapters declare exact capabilities and explicitly disclose when native compilation or package installs require an external execution provider.
             </p>
@@ -884,9 +884,9 @@ export function SecurityProjectsView() {
       {/* Audit Trail */}
       <section aria-labelledby="audit-heading" className="bg-white border border-slate-200 rounded-lg overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-          <h3 id="audit-heading" className="text-base font-semibold text-slate-900">
+          <h2 id="audit-heading" className="text-base font-semibold text-slate-900">
             Security Audit Trail ({auditLog.length} entries)
-          </h3>
+          </h2>
           <button
             type="button"
             onClick={() => {

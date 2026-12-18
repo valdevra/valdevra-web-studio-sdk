@@ -116,5 +116,38 @@ describe('@valdevra/generator', () => {
     );
     const home = await pm.getFilesystem(site.id).readText('src/pages/Home.tsx');
     assert.match(home, /<p>Overview<\/p>/);
+
+    // Forbidden prototype-pollution keys in template dependencies are ignored
+    const poisonedDeps = JSON.parse('{"__proto__":{"polluted":"yes"},"constructor":"bad","lodash":"^4.17.21"}') as Record<string, string>;
+    blueprints.register({
+      id: 'poisoned-bp',
+      name: 'Poisoned',
+      version: '1.0.0',
+      description: 'Test',
+      framework: 'nodejs',
+      capabilities: [],
+      dependencies: poisonedDeps,
+      templates: [
+        {
+          id: 'tpl-poisoned',
+          name: 'Poisoned Tpl',
+          version: '1.0.0',
+          dependencies: poisonedDeps,
+          devDependencies: poisonedDeps,
+          files: [{ path: 'src/ok.ts', content: 'export const ok = true;\n' }],
+        },
+      ],
+    });
+    const cleanProj = await pm.create({ name: 'Clean' });
+    const cleanReport = await blueprints.applyToProject(
+      'poisoned-bp',
+      cleanProj.id,
+      { projectManager: pm, capabilityRegistry: caps, generator },
+    );
+    assert.equal(Object.hasOwn(cleanReport.dependencies, '__proto__'), false);
+    assert.equal(Object.hasOwn(cleanReport.dependencies, 'constructor'), false);
+    assert.equal(Object.hasOwn(cleanReport.devDependencies, '__proto__'), false);
+    assert.equal(cleanReport.dependencies['lodash'], '^4.17.21');
+    assert.equal(({} as Record<string, unknown>)['polluted'], undefined);
   });
 });

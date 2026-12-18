@@ -52,17 +52,32 @@ import {
   SandboxManager,
 } from '@valdevra/execution';
 import {
+  AgentRegistry,
+  AgentRuntime,
+  AgentSessionManager,
   AiRegistry,
+  ApprovalManager,
+  ContextManager,
   ContractTestAiProvider,
+  InMemoryAgentArtifactStore,
+  InMemoryKnowledgeRetriever,
   InMemoryMemoryStore,
+  InMemoryScopedMemoryStore,
+  InMemoryToolCredentialProvider,
+  ModelRouter,
+  PlanningEngine,
   ToolBroker,
+  ToolsetRegistry,
+  type AgentArtifactStore,
   type MemoryStore,
+  type ScopedMemoryStore,
 } from '@valdevra/ai';
 import {
   DatabaseCheckpointStore,
   WorkflowEngine,
   type WorkflowCheckpointStore,
 } from '@valdevra/workflows';
+import { AutonomousAppGenerator } from './autonomous-generator.ts';
 
 export interface StudioWorkspaceOptions {
   readonly name?: string;
@@ -105,8 +120,21 @@ export interface StudioWorkspace {
   readonly build: BuildEngine;
   readonly deployments: DeploymentEngine;
   readonly ai: AiRegistry;
+  readonly modelRouter: ModelRouter;
   readonly memory: MemoryStore;
   readonly tools: ToolBroker;
+  readonly toolsets: ToolsetRegistry;
+  readonly agentCredentials: InMemoryToolCredentialProvider;
+  readonly agents: AgentRegistry;
+  readonly agentSessions: AgentSessionManager;
+  readonly agentMemory: ScopedMemoryStore;
+  readonly agentArtifacts: AgentArtifactStore;
+  readonly agentContext: ContextManager;
+  readonly agentApprovals: ApprovalManager;
+  readonly agentRuntime: AgentRuntime;
+  readonly planner: PlanningEngine;
+  readonly knowledge: InMemoryKnowledgeRetriever;
+  readonly autonomousGenerator: AutonomousAppGenerator;
   readonly workflows: WorkflowEngine;
   readonly systemPrincipal: SecurityPrincipal;
   start(): Promise<void>;
@@ -265,8 +293,49 @@ export function createStudioWorkspace(
 
   const ai = new AiRegistry();
   ai.register(new ContractTestAiProvider(), { setAsDefault: true });
+  const modelRouter = new ModelRouter(ai);
   const memory: MemoryStore = new InMemoryMemoryStore();
-  const tools = new ToolBroker(authorization);
+  const agentCredentials = new InMemoryToolCredentialProvider();
+  const tools = new ToolBroker(authorization, { credentials: agentCredentials });
+  const toolsets = new ToolsetRegistry(tools);
+  const agents = new AgentRegistry();
+  const agentSessions = new AgentSessionManager();
+  const agentMemory: ScopedMemoryStore = new InMemoryScopedMemoryStore();
+  const agentArtifacts: AgentArtifactStore = new InMemoryAgentArtifactStore();
+  const agentContext = new ContextManager();
+  const agentApprovals = new ApprovalManager();
+  const planner = new PlanningEngine();
+  const knowledge = new InMemoryKnowledgeRetriever();
+  const agentRuntime = new AgentRuntime({
+    registry: agents,
+    ai,
+    tools,
+    sessions: agentSessions,
+    approvals: agentApprovals,
+    modelRouter,
+    memory: agentMemory,
+    context: agentContext,
+    onEvent: (event) => {
+      void events.emit(`agent:${event.type}`, event, { source: `agent:${event.agentId}` });
+    },
+  });
+  const autonomousGenerator = new AutonomousAppGenerator({
+    projects,
+    capabilities,
+    generator,
+    blueprints,
+    frameworks,
+    technology,
+    build,
+    authorization,
+    planner,
+    approvals: agentApprovals,
+    knowledge,
+    agentRuntime,
+    memory: agentMemory,
+    events,
+    hooks,
+  });
   const checkpointStore =
     options.checkpointStore ??
     (options.useDatabaseCheckpoints ? new DatabaseCheckpointStore(database) : undefined);
@@ -306,8 +375,21 @@ export function createStudioWorkspace(
     build,
     deployments,
     ai,
+    modelRouter,
     memory,
     tools,
+    toolsets,
+    agentCredentials,
+    agents,
+    agentSessions,
+    agentMemory,
+    agentArtifacts,
+    agentContext,
+    agentApprovals,
+    agentRuntime,
+    planner,
+    knowledge,
+    autonomousGenerator,
     workflows,
     systemPrincipal,
     async start(): Promise<void> {
@@ -318,6 +400,12 @@ export function createStudioWorkspace(
     async dispose(): Promise<void> {
       const errors: unknown[] = [];
       const steps: Array<() => Promise<void> | void> = [
+        async () => {
+          agents.disposeAll();
+        },
+        async () => {
+          await toolsets.disposeAll();
+        },
         async () => {
           await runtime.shutdownAll(systemPrincipal);
         },

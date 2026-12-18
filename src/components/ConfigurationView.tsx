@@ -122,9 +122,9 @@ export function ConfigurationView() {
           className="lg:col-span-6 bg-white border border-slate-200 rounded-lg p-6 space-y-5"
         >
           <div>
-            <h2 id="config-heading" className="text-lg font-semibold text-slate-900">
+            <h1 id="config-heading" className="text-lg font-semibold text-slate-900">
               Schema-Validated Configuration Engine
-            </h2>
+            </h1>
             <p className="mt-1 text-sm text-slate-600">
               Updates produce deep-frozen <span className="font-mono text-slate-800">ConfigSnapshot</span> revisions (scope: <span className="font-mono text-slate-800">sdk</span>) across all 5 <span className="font-mono text-slate-800">ConfigEnvironment</span> overlays and reject out-of-range inputs (port must be 1024–65535).
             </p>
@@ -219,9 +219,9 @@ export function ConfigurationView() {
         <div className="lg:col-span-6 bg-white border border-slate-200 rounded-lg p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-baseline justify-between gap-4">
-              <h3 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900">
                 Immutable Snapshot Output (<span className="font-mono">serializeSafe()</span>)
-              </h3>
+              </h2>
               <span
                 data-testid="snapshot-revision"
                 className="text-xs font-mono tabular-nums text-slate-500"
